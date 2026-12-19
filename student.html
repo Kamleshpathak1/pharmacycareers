@@ -225,6 +225,10 @@
       </button>
     </form>
 
+    <button class="link-btn hidden" id="resendConfirmationBtn" type="button">
+      Resend confirmation email
+    </button>
+
     <p id="authMessage" class="message" role="status"></p>
 
     <p id="toggleText" class="muted">
@@ -331,6 +335,7 @@
     );
 
     authMessage.textContent = "";
+    document.getElementById("resendConfirmationBtn").classList.add("hidden");
   }
 
   document.getElementById("toggleAuth").addEventListener(
@@ -365,9 +370,10 @@
         } else {
           showMessage(
             authMessage,
-            "Registration received. Please check your email to confirm your account.",
+            "Registration received. Please check your email to confirm your account. If it does not arrive, use the resend option below.",
             "success"
           );
+          document.getElementById("resendConfirmationBtn").classList.remove("hidden");
         }
 
       } else {
@@ -385,10 +391,56 @@
 
     } catch (error) {
       showMessage(authMessage, error.message, "error");
+
+      if (
+        !isRegisterMode &&
+        /email not confirmed|email_not_confirmed|confirm your email/i.test(error.message || "")
+      ) {
+        document.getElementById("resendConfirmationBtn").classList.remove("hidden");
+      }
     } finally {
       submitBtn.disabled = false;
     }
   });
+
+  document.getElementById("resendConfirmationBtn").addEventListener(
+    "click", async () => {
+      const email = document.getElementById("email").value.trim();
+      const button = document.getElementById("resendConfirmationBtn");
+
+      if (!email) {
+        showMessage(authMessage, "Enter your email address first.", "error");
+        document.getElementById("email").focus();
+        return;
+      }
+
+      button.disabled = true;
+      showMessage(authMessage, "Sending confirmation email...", "");
+
+      try {
+        const { error } = await supabaseClient.auth.resend({
+          type: "signup",
+          email
+        });
+
+        if (error) throw error;
+
+        showMessage(
+          authMessage,
+          "If this account is awaiting confirmation, a new email has been sent. Check your Inbox and Spam folder.",
+          "success"
+        );
+      } catch (error) {
+        showMessage(
+          authMessage,
+          error.message || "Unable to resend the confirmation email. Please try again later.",
+          "error"
+        );
+      } finally {
+        button.disabled = false;
+      }
+    }
+  );
 
   document.getElementById("logoutBtn").addEventListener(
     "click", async () => {
