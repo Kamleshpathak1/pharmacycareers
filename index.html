@@ -11,7 +11,17 @@
   <link rel="canonical" href="https://www.pharmacycareers.in/">
   <link rel="icon" type="image/webp" href="/pharmacycareers-mark.webp">
   <link rel="stylesheet" href="/styles.css">
-  <style>.footer-brand img{filter:none!important;}</style>
+  <style>
+      .footer-brand img{filter:none!important;}
+      .job-results-preview{display:grid;gap:12px}
+      .job-preview{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:18px;padding:18px 20px;background:#fff;border:1px solid #e1e8e8;border-radius:12px}
+      .job-preview strong{display:block;color:#12304a;font-size:17px}
+      .job-preview p{margin:5px 0;color:#52677a}
+      .job-preview small{color:#71818a}
+      .job-source-badge{padding:6px 10px;border-radius:20px;background:#e5f4f1;color:#087f72;font-size:11px;font-weight:700;text-transform:uppercase}
+      .job-preview>a{color:#087f72;text-decoration:none;font-weight:700;white-space:nowrap}
+      @media(max-width:700px){.job-preview{grid-template-columns:1fr;gap:9px}}
+    </style>
   <title>PharmacyCareers | Pharma &amp; Life Sciences Career Intelligence Hub</title>
 </head>
 <body>
@@ -126,7 +136,7 @@
           <div class="job-content-heading"><div><span class="live-dot"></span><strong>Latest opportunities</strong><small>Approved listings</small></div><a href="/jobs/">View all opportunities <span>→</span></a></div>
           <div class="job-empty" id="job-results" role="status">
             <div class="empty-icon" aria-hidden="true">⌕</div>
-            <div><strong>Explore available opportunities</strong><p>Job listings will appear here when verified and approved for publication.</p></div>
+            <div><strong>Explore available opportunities</strong><p>Recently published direct employer vacancies and external opportunities will appear here.</p></div>
             <a href="/jobs/" class="text-link">Open Job Hub →</a>
           </div>
         </div>
@@ -181,6 +191,39 @@
     </div>
     <div class="container footer-bottom"><span>© <span id="current-year"></span> PharmacyCareers. All rights reserved.</span><span>Independent platform for pharmacy &amp; life sciences careers in India.</span></div>
   </footer>
+  <script src="/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (() => {
+      const results = document.getElementById("job-results");
+      const cfg = window.PC_CONFIG || {};
+      if (!results || !window.supabase || !cfg.SUPABASE_URL || !cfg.SUPABASE_PUBLISHABLE_KEY) return;
+      const db = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_PUBLISHABLE_KEY);
+      const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      db.from("jobs")
+        .select("job_title,company_name,category,location,experience,listing_type,application_deadline")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(3)
+        .then(({ data, error }) => {
+          if (error) { console.error("Homepage job loading failed:", error); return; }
+          const today = new Date().toISOString().slice(0, 10);
+          const active = (data || []).filter(job => !job.application_deadline || job.application_deadline >= today);
+          if (!active.length) return;
+          results.className = "job-results-preview";
+          results.innerHTML = active.map(job => `
+            <article class="job-preview">
+              <div>
+                <strong>${escapeHtml(job.job_title)}</strong>
+                <p>${escapeHtml(job.company_name)} · ${escapeHtml(job.location)}</p>
+                <small>${escapeHtml(job.category)}${job.experience ? " · " + escapeHtml(job.experience) : ""}</small>
+              </div>
+              <span class="job-source-badge">${job.listing_type === "external" ? "External opportunity" : "Direct employer job"}</span>
+              <a href="/jobs/">View details →</a>
+            </article>`).join("");
+        });
+    })();
+  </script>
   <script src="/app.js" defer></script>
 </body>
 </html>
