@@ -1,9 +1,186 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin | PharmacyCareers</title><link rel="icon" href="/pharmacycareers-mark.webp"><style>
-:root{--navy:#12304a;--teal:#159889;--ink:#243746;--muted:#687985;--line:#dce5e7;--bg:#f5f8f7}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Arial,sans-serif;color:var(--ink)}header{background:#fff;border-bottom:1px solid var(--line)}.head{max-width:1120px;margin:auto;padding:17px 22px;display:flex;justify-content:space-between;align-items:center}.head img{width:220px;max-height:55px;object-fit:contain}.wrap{max-width:1120px;margin:34px auto;padding:0 22px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:0 8px 24px #12304a0a}.narrow{max-width:460px;margin:55px auto}.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1,h2{color:var(--navy);margin:0 0 8px}p{color:var(--muted)}label{display:block;font-weight:700;font-size:13px;color:var(--navy);margin:12px 0 5px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd8dc;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:110px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.full{grid-column:1/-1}button,.btn{border:0;border-radius:8px;padding:11px 16px;background:var(--teal);color:white;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button.secondary,.btn.secondary{background:#eaf1f2;color:var(--navy)}button.danger{background:#b42318}.muted{font-size:13px;color:var(--muted)}.notice{padding:12px 14px;background:#eef7f5;border-radius:8px;color:#23685f;font-size:13px;margin:14px 0}.status{margin-top:12px;font-size:13px;color:var(--muted);min-height:20px}.hidden{display:none!important}.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:650px}.table th,.table td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:var(--navy);background:#f6f9f9}.tag{display:inline-block;background:#e6f5f2;color:#087e72;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:18px}.head img{width:180px}}
-</style></head><body><header><div class="head"><a href="/"><img src="/pharmacycareers-logo.webp" alt="PharmacyCareers"></a><span class="muted">Private administrator area</span></div></header>
-<main class="wrap"><section id="loginCard" class="card narrow"><h1>Administrator login</h1><p>Sign in with your existing authorised PharmacyCareers admin account.</p><form id="loginForm"><label>Email</label><input type="email" name="email" autocomplete="username" required><label>Password</label><input type="password" name="password" autocomplete="current-password" required><p id="loginStatus" class="status" role="status"></p><button type="submit">Sign in</button></form></section>
-<section id="dashboard" class="hidden"><div class="card"><div class="hrow"><div><h1>Admin dashboard</h1><p id="welcome" class="muted"></p></div><button id="signOut" class="secondary">Sign out</button></div><div class="notice">External opportunities published here go live immediately. They are labelled as external and are not represented as direct employer submissions.</div></div>
-<div class="card"><h2 id="formHeading">Publish an external vacancy</h2><form id="jobForm"><div class="grid"><div><label>Job title *</label><input name="job_title" required maxlength="180"></div><div><label>Company name *</label><input name="company_name" required maxlength="180"></div><div><label>Department / category *</label><select name="category" required><option value="">Select category</option><option>Pharmacovigilance</option><option>Medical Writing</option><option>Clinical Research</option><option>Regulatory Affairs</option><option>Quality Assurance</option><option>Production</option><option>Research & Development</option><option>Other</option></select></div><div><label>Job location *</label><input name="location" required maxlength="180" placeholder="e.g. Pune, Maharashtra / Remote"></div><div><label>Qualification</label><input name="qualification"></div><div><label>Experience</label><input name="experience" placeholder="e.g. 0–2 years"></div><div><label>Employment type</label><select name="employment_type"><option value="">Select</option><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select></div><div><label>Work mode</label><select name="work_mode"><option value="">Select</option><option>On-site</option><option>Hybrid</option><option>Remote</option></select></div><div><label>Application deadline</label><input type="date" name="application_deadline"></div><div><label>Original source URL *</label><input type="url" name="source_url" required placeholder="https://company-careers-page..."></div><div class="full"><label>Application URL *</label><input type="url" name="application_url" required placeholder="https://..." ></div><div class="full"><label>Job description / notes</label><textarea name="description"></textarea></div></div><p class="muted">* Required. Use official or otherwise permitted vacancy sources. Check that the vacancy is current and the application link is genuine before publishing.</p><button type="submit" id="publishBtn">Publish job</button> <button type="reset" class="secondary" id="resetBtn">Clear form</button><p id="formStatus" class="status" role="status"></p></form></div>
-<div class="card"><div class="hrow"><h2>Published and existing jobs</h2><button id="refresh" class="secondary">Refresh list</button></div><div class="table-wrap"><table class="table"><thead><tr><th>Vacancy</th><th>Type</th><th>Status</th><th>Location</th><th>Action</th></tr></thead><tbody id="jobsRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></div></section></main>
-<script src="/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/admin/admin.js" defer></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore pharmacy and life sciences career opportunities, career pathways and practical learning resources in India with PharmacyCareers.">
+  <meta name="theme-color" content="#12304a">
+  <meta property="og:title" content="PharmacyCareers | Pharma & Life Sciences Career Intelligence Hub">
+  <meta property="og:description" content="Discover opportunities. Build skills. Advance your career.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://www.pharmacycareers.in/">
+  <link rel="icon" type="image/webp" href="/pharmacycareers-mark.webp">
+  <link rel="stylesheet" href="/styles.css">
+  <style>.footer-brand img{filter:none!important;}</style>
+  <title>PharmacyCareers | Pharma &amp; Life Sciences Career Intelligence Hub</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/" aria-label="PharmacyCareers home">
+        <img src="/pharmacycareers-logo.webp" alt="PharmacyCareers">
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        <a href="#career-hub">Career Hub</a>
+        <a href="#jobs">Explore Jobs</a>
+        <a href="#learning-hub">Learning Hub</a>
+        <a href="#employers">For Employers</a>
+        <a class="nav-post-job" href="/post-job/">Post a Job</a>
+        <a href="#about">About</a>
+        <a class="nav-cta" href="#jobs">Find Opportunities <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="hero-orbit hero-orbit-one" aria-hidden="true"></div>
+      <div class="hero-orbit hero-orbit-two" aria-hidden="true"></div>
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Pharma &amp; Life Sciences Career Intelligence Hub</p>
+          <h1>Your career in pharma &amp; life sciences <em>starts here.</em></h1>
+          <p class="hero-lede">Explore career opportunities, understand industry pathways and access practical learning resources built around the world of pharmacy and life sciences.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#jobs">Explore opportunities <span aria-hidden="true">→</span></a>
+            <a class="button button-secondary" href="#learning-hub">Explore learning</a>
+          </div>
+          <div class="hero-trust"><span class="trust-mark" aria-hidden="true">✓</span> Career information and opportunities focused on India</div>
+        </div>
+        <div class="hero-panel" aria-label="Explore PharmacyCareers">
+          <div class="panel-topline"><span class="panel-indicator"></span> YOUR NEXT CAREER STEP</div>
+          <div class="pathway-card pathway-card-main">
+            <span class="pathway-icon">01</span>
+            <div><small>Explore</small><strong>Career pathways</strong><p>Understand roles, skills and progression.</p></div>
+            <span class="pathway-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="pathway-card">
+            <span class="pathway-icon teal-icon">02</span>
+            <div><small>Discover</small><strong>Relevant opportunities</strong><p>Explore pharma and life sciences jobs.</p></div>
+            <span class="pathway-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="pathway-card">
+            <span class="pathway-icon pale-icon">03</span>
+            <div><small>Develop</small><strong>Practical knowledge</strong><p>Build skills with useful learning resources.</p></div>
+            <span class="pathway-arrow" aria-hidden="true">↗</span>
+          </div>
+          <div class="panel-caption"><span>PHARMACYCAREERS</span><span>DISCOVER · DEVELOP · PROGRESS</span></div>
+        </div>
+      </div>
+      <div class="container hero-bottom">
+        <span>Built around pharmacy and life sciences careers</span>
+        <span class="hero-bottom-line"></span>
+        <span>Discover Opportunities. Build Skills. Advance Your Career.</span>
+      </div>
+    </section>
+
+    <section class="section career-section" id="career-hub">
+      <div class="container">
+        <div class="section-heading">
+          <div><p class="section-kicker">Career Hub</p><h2>Find your direction.<br><span>Build your next chapter.</span></h2></div>
+          <p class="section-intro">Explore focused career guidance for key pharmaceutical functions, from understanding the work to identifying the skills and roles involved.</p>
+        </div>
+        <div class="career-grid">
+          <a class="career-card" href="/career-hub/pharmacovigilance/">
+            <div class="card-top"><span class="department-code">01 / DRUG SAFETY</span><span class="card-arrow">↗</span></div>
+            <div class="department-icon icon-pv" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5 39 11v11c0 10-6.4 16.7-15 21-8.6-4.3-15-11-15-21V11L24 5Z"/><path d="m16 24 5 5 11-12"/></svg></div>
+            <h3>Pharmacovigilance</h3>
+            <p>Explore drug safety, adverse event reporting, signal management and the roles that support patient safety.</p>
+            <span class="card-link">Explore career pathway <b>→</b></span>
+          </a>
+          <a class="career-card" href="/career-hub/medical-writing/">
+            <div class="card-top"><span class="department-code">02 / SCIENTIFIC COMMUNICATION</span><span class="card-arrow">↗</span></div>
+            <div class="department-icon icon-mw" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M11 7h18l8 8v26H11z"/><path d="M29 7v9h8M17 24h14M17 30h14M17 36h9"/></svg></div>
+            <h3>Medical Writing</h3>
+            <p>Understand scientific communication, medical content development, evidence-based writing and related career paths.</p>
+            <span class="card-link">Explore career pathway <b>→</b></span>
+          </a>
+          <a class="career-card" href="/career-hub/clinical-research/">
+            <div class="card-top"><span class="department-code">03 / CLINICAL DEVELOPMENT</span><span class="card-arrow">↗</span></div>
+            <div class="department-icon icon-cr" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M17 7h14M20 7v13L10 37a3 3 0 0 0 3 4h22a3 3 0 0 0 3-4L28 20V7"/><path d="M15 32h18M20 26h8"/></svg></div>
+            <h3>Clinical Research</h3>
+            <p>Discover clinical trial operations, research coordination, data and the functions supporting clinical studies.</p>
+            <span class="card-link">Explore career pathway <b>→</b></span>
+          </a>
+        </div>
+        <div class="section-footnote"><span class="footnote-rule"></span> Phase 1 launch focus: three priority career departments.</div>
+      </div>
+    </section>
+
+    <section class="section opportunities-section" id="jobs">
+      <div class="container">
+        <div class="section-heading compact-heading">
+          <div><p class="section-kicker">Job Hub</p><h2>Explore career <span>opportunities.</span></h2></div>
+          <p class="section-intro">Find pharmacy and life sciences opportunities. Direct employer vacancies and external opportunities will be clearly identified.</p>
+        </div>
+        <div class="job-search">
+          <label class="search-field"><span aria-hidden="true">⌕</span><input id="job-keyword" type="search" placeholder="Job title, skill or company" aria-label="Search by job title, skill or company"></label>
+          <label class="search-field location-field"><span aria-hidden="true">⌖</span><input id="job-location" type="search" placeholder="City or location" aria-label="Search by location"></label>
+          <button class="button button-primary" id="search-jobs" type="button">Search jobs <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="job-content">
+          <div class="job-content-heading"><div><span class="live-dot"></span><strong>Latest opportunities</strong><small>Approved listings</small></div><a href="/jobs/">View all opportunities <span>→</span></a></div>
+          <div class="job-empty" id="job-results" role="status">
+            <div class="empty-icon" aria-hidden="true">⌕</div>
+            <div><strong>Explore available opportunities</strong><p>Job listings will appear here when verified and approved for publication.</p></div>
+            <a href="/jobs/" class="text-link">Open Job Hub →</a>
+          </div>
+        </div>
+        <div class="job-note"><span aria-hidden="true">i</span> Always review the employer, eligibility criteria and original application destination before applying.</div>
+      </div>
+    </section>
+
+    <section class="section learning-section" id="learning-hub">
+      <div class="container">
+        <div class="section-heading">
+          <div><p class="section-kicker">Learning Hub</p><h2>Knowledge for your <span>career journey.</span></h2></div>
+          <p class="section-intro">Access practical, free career resources to understand pharmaceutical functions, prepare for opportunities and develop professional skills.</p>
+        </div>
+        <div class="learning-grid">
+          <a class="learning-card learning-feature" href="/resources/">
+            <div class="learning-art art-career"><span class="art-label">CAREER GUIDANCE</span><div class="art-lines"><i></i><i></i><i></i></div><span class="art-number">01</span></div>
+            <div class="learning-card-body"><span class="content-type">CAREER PATHWAYS</span><h3>Understand the pharmaceutical career landscape</h3><p>Explore career functions, role expectations and possible professional pathways.</p><span class="card-link">Explore resources <b>→</b></span></div>
+          </a>
+          <a class="learning-card" href="/resources/">
+            <div class="learning-art art-skills"><span class="art-label">SKILLS &amp; KNOWLEDGE</span><div class="art-symbol">＋</div><span class="art-number">02</span></div>
+            <div class="learning-card-body"><span class="content-type">TECHNICAL LEARNING</span><h3>Build knowledge for specialised roles</h3><p>Develop your understanding of key pharmaceutical functions and terminology.</p><span class="card-link">Explore resources <b>→</b></span></div>
+          </a>
+          <a class="learning-card" href="/resources/">
+            <div class="learning-art art-interview"><span class="art-label">CAREER PREPARATION</span><div class="art-symbol">Q&amp;A</div><span class="art-number">03</span></div>
+            <div class="learning-card-body"><span class="content-type">INTERVIEW PREPARATION</span><h3>Prepare for your next career opportunity</h3><p>Use focused guidance to prepare for interviews and present your skills.</p><span class="card-link">Explore resources <b>→</b></span></div>
+          </a>
+        </div>
+        <div class="learning-bottom"><span>Free career and learning resources</span><a href="/resources/">Visit the Learning Hub <span>→</span></a></div>
+      </div>
+    </section>
+
+    <section class="employer-section" id="employers">
+      <div class="container employer-panel">
+        <div class="employer-copy"><p class="section-kicker">For Employers</p><h2>Connect with talent across pharmacy &amp; life sciences.</h2><p>Share relevant opportunities with a focused community of pharmacy and life sciences professionals.</p><a class="button button-light" href="/post-job/">Post a Job <span aria-hidden="true">→</span></a></div>
+        <div class="employer-aside"><div class="aside-mark">PC<span>+</span></div><p>Relevant opportunities.<br>Focused career community.</p><span class="aside-rule"></span><small>PHARMACYCAREERS · INDIA</small></div>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="container about-layout">
+        <div><p class="section-kicker">About PharmacyCareers</p><h2>A more focused space for <span>pharma careers.</span></h2></div>
+        <div><p>PharmacyCareers is an independent career platform focused on pharmacy, pharmaceutical sciences and life sciences in India. It brings career information, job discovery and learning resources together to help people make informed career decisions.</p><a class="text-link" href="/about/">Learn more about PharmacyCareers →</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="container footer-main">
+      <div class="footer-brand"><a href="/" aria-label="PharmacyCareers home"><img src="/pharmacycareers-logo.webp" alt="PharmacyCareers"></a><p>Discover Opportunities. Build Skills. Advance Your Career.</p><a class="footer-email" href="mailto:hr@pharmacycareers.in">hr@pharmacycareers.in</a></div>
+      <div class="footer-column"><h3>Explore</h3><a href="#career-hub">Career Hub</a><a href="#jobs">Explore Jobs</a><a href="#learning-hub">Learning Hub</a><a href="/resources/">Career Resources</a></div>
+      <div class="footer-column"><h3>Information</h3><a href="/about/">About Us</a><a href="#contact">Contact</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms &amp; Conditions</a><a href="/disclaimer/">Disclaimer</a></div>
+    </div>
+    <div class="container footer-bottom"><span>© <span id="current-year"></span> PharmacyCareers. All rights reserved.</span><span>Independent platform for pharmacy &amp; life sciences careers in India.</span></div>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>
