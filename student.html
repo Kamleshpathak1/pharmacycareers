@@ -264,18 +264,12 @@
 
 <script>
   /*
-    CONFIGURATION CONNECTION
-
-    This page expects config.js to expose:
-    window.SUPABASE_URL
-    window.SUPABASE_ANON_KEY
-
-    We will map these to your existing config.js format
-    after checking its redacted contents.
+    SUPABASE CONFIGURATION
+    Reuse the existing config.js structure used by the PharmacyCareers homepage.
   */
 
-  const SUPABASE_URL = window.SUPABASE_URL;
-  const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY;
+  const SUPABASE_URL = window.PC_CONFIG?.SUPABASE_URL || "";
+  const SUPABASE_ANON_KEY = window.PC_CONFIG?.SUPABASE_PUBLISHABLE_KEY || "";
 
   const authSection = document.getElementById("authSection");
   const dashboardSection = document.getElementById("dashboardSection");
