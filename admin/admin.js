@@ -55,6 +55,14 @@
       cfg.SUPABASE_PUBLISHABLE_KEY
     );
 
+    // Shared with admin/cms.js so the Content Management module reuses this
+    // same Supabase client and administrator session (no second login).
+    window.PCAdmin = {
+      getDb: () => db,
+      getUser: () => adminUser,
+      verifyAdmin
+    };
+
     loginForm.addEventListener("submit", login);
     jobForm.addEventListener("submit", publishJob);
 
@@ -143,6 +151,9 @@
 
     message("welcome", "Signed in as " + adminUser.email);
 
+    // Tell the Content Management module that the administrator is verified.
+    document.dispatchEvent(new CustomEvent("pc:admin-ready"));
+
     await loadJobs();
   }
 
@@ -150,6 +161,8 @@
     await db.auth.signOut();
 
     adminUser = null;
+
+    document.dispatchEvent(new CustomEvent("pc:admin-signout"));
 
     $("dashboard").classList.add("hidden");
     $("loginCard").classList.remove("hidden");
