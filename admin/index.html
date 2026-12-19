@@ -1,111 +1,466 @@
-\<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin | PharmacyCareers</title>
+<link rel="icon" href="/pharmacycareers-mark.webp">
 
-\<html lang="en"> \<head> \<meta charset="UTF-8"> \<meta name="viewport" content="width=device-width, initial-scale=1"> \<meta name="robots" content="noindex,nofollow"> \<title>Admin | PharmacyCareers\</title> \<link rel="icon" href="/pharmacycareers-mark.webp">
+<style>
+:root {
+  --navy: #12304a;
+  --teal: #159889;
+  --ink: #243746;
+  --muted: #687985;
+  --line: #dce5e7;
+  --bg: #f5f8f7;
+}
 
-\<style> \*{box-sizing\:border-box} body{margin:0;background:#f5f8f7;font:15px/1.5 Arial,sans-serif;color:#243746} header{background:#fff;border-bottom:1px solid #dce5e7} .head{max-width:1120px;margin\:auto;padding:17px 22px;display\:flex;justify-content\:space-between;align-items\:center} .head img{width:220px;max-height:55px;object-fit\:contain} .wrap{max-width:1120px;margin:34px auto;padding:0 22px} .card{background:#fff;border:1px solid #dce5e7;border-radius:14px;padding:24px;margin-bottom:20px} .narrow{max-width:460px;margin:55px auto} h1,h2{color:#12304a;margin:0 0 8px} p{color:#687985} label{display\:block;font-weight\:bold;font-size:13px;margin:12px 0 5px;color:#12304a} input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd8dc;border-radius:8px;font\:inherit} textarea{min-height:110px;resize\:vertical} .grid{display\:grid;grid-template-columns:1fr 1fr;gap:0 16px} .full{grid-column:1/-1} button{border:0;border-radius:8px;padding:11px 16px;background:#159889;color\:white;font-weight\:bold;cursor\:pointer} button\:disabled{opacity:.6;cursor\:not-allowed} .secondary{background:#eaf1f2;color:#12304a} .danger{background:#b42318} .status{margin-top:12px;font-size:13px;min-height:20px} .hidden{display\:none!important} .table-wrap{overflow\:auto} table{width:100%;border-collapse\:collapse;min-width:650px} th,td{text-align\:left;padding:11px;border-bottom:1px solid #dce5e7;font-size:13px} th{color:#12304a;background:#f6f9f9} .tag{display\:inline-block;background:#e6f5f2;color:#087e72;padding:3px 8px;border-radius:20px;font-size:11px;font-weight\:bold} .notice{padding:12px 14px;background:#eef7f5;border-radius:8px;color:#23685f;font-size:13px;margin:14px 0} @media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column\:auto}.card{padding:18px}.head img{width:180px}} \</style>
+* {
+  box-sizing: border-box;
+}
 
-\</head>
+body {
+  margin: 0;
+  background: var(--bg);
+  font: 15px/1.5 Arial, sans-serif;
+  color: var(--ink);
+}
 
-\<body>
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
 
-\<header>
-\<div class="head">
-\<a href="/">
-\<img src="/pharmacycareers-logo.webp" alt="PharmacyCareers">
-\</a>
-\<span>Private administrator area\</span>
-\</div>
-\</header>
+.head {
+  max-width: 1120px;
+  margin: auto;
+  padding: 17px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
 
-\<main class="wrap">
+.head img {
+  width: 220px;
+  max-height: 55px;
+  object-fit: contain;
+}
 
-\<section id="loginCard" class="card narrow">
-\<h1>Administrator Login\</h1>
-\<p>Sign in with your authorised PharmacyCareers admin account.\</p>
+.wrap {
+  max-width: 1120px;
+  margin: 34px auto;
+  padding: 0 22px;
+}
 
-\<form id="loginForm">
-\<label>Email\</label>
-\<input type="email" name="email" autocomplete="username" required>
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(18,48,74,.04);
+}
 
-\<label>Password\</label>
-\<input type="password" name="password" autocomplete="current-password" required>
+.narrow {
+  max-width: 460px;
+  margin: 55px auto;
+}
 
-\<p id="loginStatus" class="status" role="status">\</p>
-\<button type="submit">Sign In\</button>
-\</form>
-\</section>
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 
-\<section id="dashboard" class="hidden">
+h1, h2 {
+  color: var(--navy);
+  margin: 0 0 8px;
+}
 
-\<div class="card"> \<h1>Admin Dashboard\</h1> \<p id="welcome">\</p> \<button id="signOut" class="secondary">Sign Out\</button>
+p {
+  color: var(--muted);
+}
 
-\<div class="notice"> External opportunities published here go live immediately and are clearly labelled as external opportunities. \</div> \</div>
+label {
+  display: block;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--navy);
+  margin: 12px 0 5px;
+}
 
-\<div class="card">
-\<h2>Publish an External Vacancy\</h2>
+input, select, textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd8dc;
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+  color: var(--ink);
+}
 
-\<form id="jobForm">
-\<div class="grid">
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
 
-\<div>
-\<label>Job Title \*\</label>
-\<input name="job_title" required maxlength="180">
-\</div>
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
 
-\<div> \<label>Company Name \*\</label> \<input name="company_name" required maxlength="180"> \</div>
+.full {
+  grid-column: 1 / -1;
+}
 
-\<div> \<label>Department / Category \*\</label> \<select name="category" required> \<option value="">Select Category\</option> \<option>Pharmacovigilance\</option> \<option>Medical Writing\</option> \<option>Clinical Research\</option> \<option>Regulatory Affairs\</option> \<option>Quality Assurance\</option> \<option>Production\</option> \<option>Research & Development\</option> \<option>Other\</option> \</select> \</div>
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 16px;
+  background: var(--teal);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
 
-\<div> \<label>Job Location \*\</label> \<input name="location" required> \</div>
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
 
-\<div> \<label>Qualification \*\</label> \<input name="qualification" required> \</div>
+button.secondary {
+  background: #eaf1f2;
+  color: var(--navy);
+}
 
-\<div> \<label>Experience \*\</label> \<input name="experience" required> \</div>
+button.danger {
+  background: #b42318;
+}
 
-\<div> \<label>Employment Type \*\</label> \<select name="employment_type" required> \<option value="">Select\</option> \<option>Full-time\</option> \<option>Part-time\</option> \<option>Contract\</option> \<option>Internship\</option> \</select> \</div>
+.status {
+  margin-top: 12px;
+  font-size: 13px;
+  min-height: 20px;
+  overflow-wrap: anywhere;
+}
 
-\<div> \<label>Work Mode \*\</label> \<select name="work_mode" required> \<option value="">Select\</option> \<option>On-site\</option> \<option>Hybrid\</option> \<option>Remote\</option> \</select> \</div>
+.hidden {
+  display: none !important;
+}
 
-\<div> \<label>Application Deadline \*\</label> \<input type="date" name="application_deadline" required> \</div>
+.notice {
+  padding: 12px 14px;
+  background: #eef7f5;
+  border-radius: 8px;
+  color: #23685f;
+  font-size: 13px;
+  margin: 14px 0;
+}
 
-\<div>
-\<label>Original Source URL \*\</label>
-\<input type="url" name="source_url" placeholder="https\://..." required>
-\</div>
+.table-wrap {
+  overflow-x: auto;
+}
 
-\<div class="full">
-\<label>Application URL \*\</label>
-\<input type="url" name="application_url" placeholder="https\://..." required>
-\</div>
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
 
-\<div class="full">
-\<label>Job Description \*\</label>
-\<textarea name="description" required>\</textarea>
-\</div>
+th, td {
+  text-align: left;
+  padding: 11px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
 
-\</div>
+th {
+  color: var(--navy);
+  background: #f6f9f9;
+}
 
-\<p class="status" id="formStatus" role="status">\</p>
+.tag {
+  display: inline-block;
+  background: #e6f5f2;
+  color: #087e72;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
 
-\<button type="submit" id="publishBtn">Publish Job\</button>
-\<button type="reset" id="resetBtn" class="secondary">Clear Form\</button>
+@media (max-width: 650px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
 
-\</form> \</div>
+  .full {
+    grid-column: auto;
+  }
 
-\<div class="card"> \<h2>Published and Existing Jobs\</h2> \<button id="refresh" class="secondary">Refresh List\</button>
+  .card {
+    padding: 18px;
+  }
 
-\<div class="table-wrap"> \<table> \<thead> \<tr> \<th>Vacancy\</th> \<th>Type\</th> \<th>Status\</th> \<th>Location\</th> \<th>Action\</th> \</tr> \</thead>
+  .head img {
+    width: 180px;
+  }
+}
+</style>
+</head>
 
-\<tbody id="jobsRows"> \<tr>\<td colspan="5">Loading...\</td>\</tr> \</tbody> \</table> \</div> \</div>
+<body>
 
-\</section>
-\</main>
+<header>
+  <div class="head">
+    <a href="/">
+      <img src="/pharmacycareers-logo.webp" alt="PharmacyCareers">
+    </a>
+    <span>Private administrator area</span>
+  </div>
+</header>
 
-\<script src="/config.js">\</script>
+<main class="wrap">
 
-\<script src="[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2)">\</script>
+  <!-- ADMIN LOGIN -->
 
-\<script src="/admin/admin.js" defer>\</script>
+  <section id="loginCard" class="card narrow">
 
-\</body>
-\</html>
+    <h1>Administrator Login</h1>
+
+    <p>
+      Sign in with your authorised PharmacyCareers admin account.
+    </p>
+
+    <form id="loginForm">
+
+      <label for="adminEmail">Email</label>
+      <input
+        id="adminEmail"
+        type="email"
+        name="email"
+        autocomplete="username"
+        required
+      >
+
+      <label for="adminPassword">Password</label>
+      <input
+        id="adminPassword"
+        type="password"
+        name="password"
+        autocomplete="current-password"
+        required
+      >
+
+      <p id="loginStatus" class="status" role="status"></p>
+
+      <button type="submit">Sign In</button>
+
+    </form>
+
+  </section>
+
+  <!-- ADMIN DASHBOARD -->
+
+  <section id="dashboard" class="hidden">
+
+    <div class="card">
+
+      <div class="row">
+
+        <div>
+          <h1>Admin Dashboard</h1>
+          <p id="welcome"></p>
+        </div>
+
+        <button id="signOut" type="button" class="secondary">
+          Sign Out
+        </button>
+
+      </div>
+
+      <div class="notice">
+        External opportunities published here go live immediately
+        and are labelled as external opportunities.
+      </div>
+
+    </div>
+
+    <!-- JOB PUBLICATION FORM -->
+
+    <div class="card">
+
+      <h2>Publish an External Vacancy</h2>
+
+      <form id="jobForm">
+
+        <div class="grid">
+
+          <div>
+            <label>Job Title *</label>
+            <input name="job_title" required maxlength="180">
+          </div>
+
+          <div>
+            <label>Company Name *</label>
+            <input name="company_name" required maxlength="180">
+          </div>
+
+          <div>
+            <label>Department / Category *</label>
+
+            <select name="category" required>
+              <option value="">Select Category</option>
+              <option>Pharmacovigilance</option>
+              <option>Medical Writing</option>
+              <option>Clinical Research</option>
+              <option>Regulatory Affairs</option>
+              <option>Quality Assurance</option>
+              <option>Production</option>
+              <option>Research &amp; Development</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Job Location *</label>
+            <input name="location" required maxlength="180">
+          </div>
+
+          <div>
+            <label>Qualification *</label>
+            <input name="qualification" required>
+          </div>
+
+          <div>
+            <label>Experience *</label>
+            <input name="experience" required>
+          </div>
+
+          <div>
+            <label>Employment Type *</label>
+
+            <select name="employment_type" required>
+              <option value="">Select</option>
+              <option>Full-time</option>
+              <option>Part-time</option>
+              <option>Contract</option>
+              <option>Internship</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Work Mode *</label>
+
+            <select name="work_mode" required>
+              <option value="">Select</option>
+              <option>On-site</option>
+              <option>Hybrid</option>
+              <option>Remote</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Application Deadline *</label>
+            <input type="date" name="application_deadline" required>
+          </div>
+
+          <div>
+            <label>Original Source URL *</label>
+            <input
+              type="url"
+              name="source_url"
+              placeholder="https://..."
+              required
+            >
+          </div>
+
+          <div class="full">
+            <label>Application URL *</label>
+            <input
+              type="url"
+              name="application_url"
+              placeholder="https://..."
+              required
+            >
+          </div>
+
+          <div class="full">
+            <label>Job Description *</label>
+            <textarea name="description" required></textarea>
+          </div>
+
+        </div>
+
+        <p id="formStatus" class="status" role="status"></p>
+
+        <button type="submit" id="publishBtn">
+          Publish Job
+        </button>
+
+        <button type="reset" id="resetBtn" class="secondary">
+          Clear Form
+        </button>
+
+      </form>
+
+    </div>
+
+    <!-- EXISTING JOBS -->
+
+    <div class="card">
+
+      <div class="row">
+        <h2>Published and Existing Jobs</h2>
+
+        <button type="button" id="refresh" class="secondary">
+          Refresh List
+        </button>
+      </div>
+
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Vacancy</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Location</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="jobsRows">
+            <tr>
+              <td colspan="5">Loading...</td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+<!-- EXISTING SUPABASE CONFIGURATION -->
+
+<script src="/config.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="/admin/admin.js" defer></script>
+
+</body>
+</html>
