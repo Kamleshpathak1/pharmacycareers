@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Explore Pharmacy Jobs | PharmacyCareers</title>
+<meta name="description" content="Explore pharmacy and life sciences jobs in India. Filter vacancies by department, qualification, experience and work mode.">
+
+<link rel="icon" href="/pharmacycareers-mark.webp">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
+
+<style>
+:root {
+  --navy:#12304a;
+  --teal:#168f86;
+  --mint:#eaf5f3;
+  --ink:#243746;
+  --muted:#657887;
+  --line:#e4e9ec;
+  --bg:#f7faf9;
+  --white:#fff;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.6;
+}
+
+a { text-decoration:none; color:inherit; }
+
+button,input,select { font:inherit; }
+
+.container {
+  width:min(1180px,calc(100% - 36px));
+  margin:auto;
+}
+
+header {
+  background:white;
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.nav {
+  min-height:78px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+
+.logo img {
+  width:225px;
+  max-height:58px;
+  object-fit:contain;
+}
+
+.nav-links {
+  display:flex;
+  align-items:center;
+  gap:25px;
+  font-size:14px;
+  font-weight:650;
+  color:#435767;
+}
+
+.nav-links a:hover { color:var(--teal); }
+
+.nav-cta {
+  background:var(--navy);
+  color:white;
+  padding:11px 17px;
+  border-radius:8px;
+}
+
+.hero {
+  background:#f1f7f5;
+  padding:55px 0 40px;
+}
+
+.kicker {
+  color:var(--teal);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+}
+
+.hero h1 {
+  color:var(--navy);
+  font-size:clamp(32px,5vw,46px);
+  line-height:1.15;
+  margin:10px 0;
+  letter-spacing:-1.5px;
+}
+
+.hero p {
+  color:var(--muted);
+  max-width:650px;
+  margin:0;
+}
+
+.search-box {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px;
+  margin-top:25px;
+  display:grid;
+  grid-template-columns:1fr 1fr auto;
+  gap:10px;
+}
+
+.search-box input {
+  width:100%;
+  border:0;
+  outline:none;
+  padding:12px;
+  min-width:0;
+}
+
+.btn {
+  border:0;
+  background:var(--teal);
+  color:white;
+  border-radius:8px;
+  padding:11px 18px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.btn:hover { background:#11776f; }
+
+main { padding:35px 0 70px; }
+
+.heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:22px;
+}
+
+.heading h2 {
+  color:var(--navy);
+  margin:0;
+  font-size:25px;
+}
+
+.heading p {
+  margin:3px 0 0;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.job-layout {
+  display:grid;
+  grid-template-columns:250px 1fr;
+  gap:22px;
+  align-items:start;
+}
+
+.filters {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:20px;
+  position:sticky;
+  top:100px;
+}
+
+.filters h3 {
+  color:var(--navy);
+  margin:0 0 17px;
+}
+
+.filter-group { margin-bottom:16px; }
+
+.filter-group label {
+  display:block;
+  font-size:12px;
+  font-weight:750;
+  margin-bottom:6px;
+  color:#52677a;
+}
+
+.filter-group select,
+.filter-group input {
+  width:100%;
+  border:1px solid var(--line);
+  background:white;
+  border-radius:8px;
+  padding:10px;
+  color:var(--ink);
+}
+
+.clear-btn {
+  width:100%;
+  background:#edf3f4;
+  color:var(--navy);
+}
+
+.results-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:13px;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.job-list {
+  display:grid;
+  gap:14px;
+}
+
+.job-card {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:21px;
+  transition:.2s;
+}
+
+.job-card:hover {
+  border-color:#a8d5ce;
+  box-shadow:0 10px 30px rgba(18,48,74,.06);
+}
+
+.job-header {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.job-card h3 {
+  color:var(--navy);
+  font-size:18px;
+  line-height:1.4;
+  margin:0 0 5px;
+}
+
+.company {
+  color:#52677a;
+  font-size:14px;
+  font-weight:650;
+}
+
+.badge {
+  display:inline-block;
+  background:var(--mint);
+  color:#147d76;
+  border-radius:30px;
+  padding:5px 10px;
+  font-size:11px;
+  font-weight:800;
+  height:max-content;
+}
+
+.meta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 20px;
+  margin:17px 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.job-footer {
+  border-top:1px solid var(--line);
+  padding-top:13px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.deadline {
+  color:#82909b;
+  font-size:11px;
+}
+
+.apply {
+  display:inline-block;
+  background:var(--teal);
+  color:white;
+  padding:9px 15px;
+  border-radius:7px;
+  font-size:13px;
+  font-weight:700;
+}
+
+.empty {
+  background:white;
+  border:1px dashed #cbd8e1;
+  border-radius:12px;
+  padding:45px 20px;
+  text-align:center;
+  color:var(--muted);
+}
+
+.empty strong {
+  display:block;
+  color:var(--navy);
+  font-size:17px;
+  margin-bottom:5px;
+}
+
+footer {
+  background:#10283d;
+  color:#c5d2dc;
+  padding:25px 0;
+  text-align:center;
+  font-size:12px;
+}
+
+@media(max-width:800px) {
+  .nav-links { gap:12px; font-size:12px; }
+  .job-layout { grid-template-columns:1fr; }
+  .filters { position:static; }
+}
+
+@media(max-width:600px) {
+  .nav { flex-wrap:wrap; padding:12px 0; }
+  .logo img { width:180px; }
+  .nav-links {
+    width:100%;
+    flex-wrap:wrap;
+    gap:13px;
+  }
+  .search-box { grid-template-columns:1fr; }
+  .heading { align-items:flex-start; flex-direction:column; }
+  .job-header { flex-direction:column; }
+  .job-footer { align-items:flex-start; flex-direction:column; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="container nav">
+
+    <a class="logo" href="/">
+      <img src="/pharmacycareers-logo.webp" alt="PharmacyCareers">
+    </a>
+
+    <nav class="nav-links">
+      <a href="/#career-hub">Career Hub</a>
+      <a href="/jobs/">Explore Jobs</a>
+      <a href="/#learning-hub">Learning Hub</a>
+      <a href="/#employers">For Employers</a>
+      <a href="/post-job/">Post a Job</a>
+      <a href="/#about">About</a>
+      <a class="nav-cta" href="/jobs/">Find Opportunities ↗</a>
+    </nav>
+
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+
+    <div class="kicker">Pharma & Life Sciences Career Hub</div>
+
+    <h1>Explore Career Opportunities</h1>
+
+    <p>
+      Discover pharmacy, pharmaceutical, healthcare and life sciences
+      vacancies across India. Find opportunities matching your
+      qualification, experience and career interests.
+    </p>
+
+    <div class="search-box">
+
+      <input
+        type="search"
+        id="keyword"
+        placeholder="Job title, skill or company"
+      >
+
+      <input
+        type="search"
+        id="location"
+        placeholder="City or location"
+      >
+
+      <button class="btn" id="searchBtn">Search Jobs →</button>
+
+    </div>
+
+  </div>
+</section>
+
+<main class="container">
+
+  <div class="heading">
+    <div>
+      <h2>Available Opportunities</h2>
+      <p>Explore approved and active job listings.</p>
+    </div>
+  </div>
+
+  <div class="job-layout">
+
+    <aside class="filters">
+
+      <h3>Filter Opportunities</h3>
+
+      <div class="filter-group">
+        <label for="category">Department / Category</label>
+        <select id="category">
+          <option value="">All departments</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="experience">Experience</label>
+        <select id="experience">
+          <option value="">All experience levels</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="qualification">Qualification</label>
+        <select id="qualification">
+          <option value="">All qualifications</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="workmode">Work Mode</label>
+        <select id="workmode">
+          <option value="">All work modes</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="employment">Employment Type</label>
+        <select id="employment">
+          <option value="">All employment types</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="sort">Sort Opportunities</label>
+        <select id="sort">
+          <option value="latest">Latest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="deadline">Closing soon</option>
+        </select>
+      </div>
+
+      <button class="btn clear-btn" id="clearBtn">
+        Clear All Filters
+      </button>
+
+    </aside>
+
+    <section>
+
+      <div class="results-top">
+        <strong id="jobCount">Loading opportunities...</strong>
+        <span>India-wide listings</span>
+      </div>
+
+      <div class="job-list" id="jobList">
+        <div class="empty">Loading approved vacancies...</div>
+      </div>
+
+    </section>
+
+  </div>
+
+</main>
+
+<footer>
+  <div class="container">
+    © <span id="year"></span> PharmacyCareers.
+    Discover Opportunities. Build Skills. Advance Your Career.
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+const config = window.PC_CONFIG || {};
+
+let supabaseClient = null;
+let allJobs = [];
+
+const $ = id => document.getElementById(id);
+
+$("year").textContent = new Date().getFullYear();
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function validApplyURL(value) {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function addOptions(id, values) {
+  const select = $(id);
+  const first = select.options[0];
+
+  [...new Set(values.filter(Boolean))].sort().forEach(value => {
+    select.add(new Option(value, value));
+  });
+
+  select.selectedIndex = 0;
+}
+
+function populateFilters() {
+  addOptions("category", allJobs.map(j => j.category));
+  addOptions("experience", allJobs.map(j => j.experience));
+  addOptions("qualification", allJobs.map(j => j.qualification));
+  addOptions("workmode", allJobs.map(j => j.work_mode));
+  addOptions("employment", allJobs.map(j => j.employment_type));
+}
+
+function renderJobs() {
+  const keyword = $("keyword").value.trim().toLowerCase();
+  const location = $("location").value.trim().toLowerCase();
+
+  const category = $("category").value;
+  const experience = $("experience").value;
+  const qualification = $("qualification").value;
+  const workmode = $("workmode").value;
+  const employment = $("employment").value;
+  const sort = $("sort").value;
+
+  let filtered = allJobs.filter(job => {
+
+    const searchText = [
+      job.job_title,
+      job.company_name,
+      job.category,
+      job.description
+    ].join(" ").toLowerCase();
+
+    return (
+      (!keyword || searchText.includes(keyword)) &&
+      (!location || job.location.toLowerCase().includes(location)) &&
+      (!category || job.category === category) &&
+      (!experience || job.experience === experience) &&
+      (!qualification || job.qualification === qualification) &&
+      (!workmode || job.work_mode === workmode) &&
+      (!employment || job.employment_type === employment)
+    );
+  });
+
+  if (sort === "latest") {
+    filtered.sort((a,b) =>
+      new Date(b.posted_at || b.created_at || 0) -
+      new Date(a.posted_at || a.created_at || 0)
+    );
+  }
+
+  if (sort === "oldest") {
+    filtered.sort((a,b) =>
+      new Date(a.posted_at || a.created_at || 0) -
+      new Date(b.posted_at || b.created_at || 0)
+    );
+  }
+
+  if (sort === "deadline") {
+    filtered.sort((a,b) =>
+      new Date(a.application_deadline) -
+      new Date(b.application_deadline)
+    );
+  }
+
+  $("jobCount").textContent =
+    filtered.length + (filtered.length === 1
+      ? " opportunity found"
+      : " opportunities found");
+
+  if (!filtered.length) {
+    $("jobList").innerHTML = `
+      <div class="empty">
+        <strong>No matching opportunities found</strong>
+        Try changing your filters or search keywords.
+      </div>`;
+    return;
+  }
+
+  $("jobList").innerHTML = filtered.map(job => {
+
+    const external = (job.description || "")
+      .toLowerCase()
+      .includes("external opportunity");
+
+    const posted = job.posted_at || job.created_at;
+
+    return `
+      <article class="job-card">
+
+        <div class="job-header">
+
+          <div>
+            <h3>${safe(job.job_title)}</h3>
+            <div class="company">${safe(job.company_name)}</div>
+          </div>
+
+          <span class="badge">
+            ${external ? "EXTERNAL OPPORTUNITY" : safe(job.category)}
+          </span>
+
+        </div>
+
+        <div class="meta">
+          <span>📍 ${safe(job.location)}</span>
+          <span>Department: ${safe(job.category)}</span>
+          <span>Experience: ${safe(job.experience)}</span>
+          <span>Qualification: ${safe(job.qualification)}</span>
+          <span>Work mode: ${safe(job.work_mode)}</span>
+          <span>${safe(job.employment_type)}</span>
+        </div>
+
+        <div class="job-footer">
+
+          <span class="deadline">
+            Posted: ${posted ? safe(posted.slice(0,10)) : "Not specified"}
+            <br>
+            Deadline: ${safe(job.application_deadline)}
+          </span>
+
+          <a
+            class="apply"
+            href="${safe(job.application_url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Apply Now →
+          </a>
+
+        </div>
+
+      </article>
+    `;
+  }).join("");
+}
+
+async function loadJobs() {
+
+  $("jobList").innerHTML =
+    '<div class="empty">Loading approved vacancies...</div>';
+
+  try {
+
+    if (!window.supabase || !config.SUPABASE_URL ||
+        !config.SUPABASE_PUBLISHABLE_KEY) {
+      throw new Error("Supabase configuration is unavailable.");
+    }
+
+    supabaseClient = window.supabase.createClient(
+      config.SUPABASE_URL,
+      config.SUPABASE_PUBLISHABLE_KEY
+    );
+
+    const today = new Date().toISOString().slice(0,10);
+
+    const { data, error } = await supabaseClient
+      .from("jobs")
+      .select(`
+        id,
+        company_name,
+        job_title,
+        category,
+        location,
+        experience,
+        qualification,
+        employment_type,
+        work_mode,
+        description,
+        application_deadline,
+        application_url,
+        status,
+        posted_at,
+        created_at
+      `)
+      .eq("status","approved")
+      .gte("application_deadline",today)
+      .order("posted_at",{ascending:false});
+
+    if (error) throw error;
+
+    allJobs = (data || []).filter(job =>
+      validApplyURL(job.application_url)
+    );
+
+    populateFilters();
+
+    const params = new URLSearchParams(location.search);
+
+    $("keyword").value = params.get("q") || "";
+    $("location").value = params.get("location") || "";
+
+    renderJobs();
+
+  } catch (error) {
+
+    console.error("Job Hub loading error:",error);
+
+    $("jobCount").textContent = "Unable to load opportunities";
+
+    $("jobList").innerHTML = `
+      <div class="empty">
+        <strong>Job listings are temporarily unavailable</strong>
+        ${safe(error.message)}
+      </div>`;
+  }
+}
+
+["category","experience","qualification","workmode","employment","sort"]
+.forEach(id => $(id).addEventListener("change",renderJobs));
+
+$("searchBtn").addEventListener("click",renderJobs);
+
+["keyword","location"].forEach(id => {
+  $(id).addEventListener("keydown",event => {
+    if (event.key === "Enter") renderJobs();
+  });
+});
+
+$("clearBtn").addEventListener("click",() => {
+
+  $("keyword").value = "";
+  $("location").value = "";
+
+  [
+    "category",
+    "experience",
+    "qualification",
+    "workmode",
+    "employment"
+  ].forEach(id => $(id).value = "");
+
+  $("sort").value = "latest";
+
+  renderJobs();
+});
+
+loadJobs();
+
+</script>
+
+</body>
+</html>
