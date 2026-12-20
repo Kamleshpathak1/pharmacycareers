@@ -140,3 +140,12 @@ body.pc-inner{background:#fff}
   .pc-pager{font-size:12px}
   .pc-breadcrumb [aria-current]{max-width:200px}
 }
+
+/* Homepage: remaining departments */
+.dept-more{margin-top:30px;padding:22px 24px;border:1px solid var(--line);border-radius:16px;background:#f9fbfb}
+.dept-more-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px}
+.dept-more-head strong{color:var(--navy);font-family:Manrope,sans-serif;font-size:16px;letter-spacing:-.3px}
+.dept-chips{display:flex;flex-wrap:wrap;gap:9px}
+.dept-chips a{padding:9px 15px;border:1px solid #d5e0de;border-radius:30px;background:#fff;color:#2f4b5a;font-size:13px;font-weight:700;transition:border-color .15s,color .15s,transform .15s}
+.dept-chips a:hover{border-color:var(--teal);color:var(--teal-dark);transform:translateY(-1px)}
+@media(max-width:540px){.dept-more{padding:18px}.dept-more-head{flex-direction:column;gap:6px}}
