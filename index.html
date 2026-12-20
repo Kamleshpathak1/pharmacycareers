@@ -11,6 +11,7 @@
   <link rel="canonical" href="https://www.pharmacycareers.in/">
   <link rel="icon" type="image/webp" href="/pharmacycareers-mark.webp">
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/cms-public.css">
   <style>.footer-brand img{filter:none!important;}</style>
   <title>PharmacyCareers | Pharma &amp; Life Sciences Career Intelligence Hub</title>
 </head>
@@ -107,6 +108,7 @@
             <span class="card-link">Explore career pathway <b>→</b></span>
           </a>
         </div>
+        <div class="cms-latest hidden" id="cms-career-latest" hidden></div>
         <div class="section-footnote"><span class="footnote-rule"></span> Phase 1 launch focus: three priority career departments.</div>
       </div>
     </section>
@@ -140,21 +142,21 @@
           <div><p class="section-kicker">Learning Hub</p><h2>Knowledge for your <span>career journey.</span></h2></div>
           <p class="section-intro">Access practical, free career resources to understand pharmaceutical functions, prepare for opportunities and develop professional skills.</p>
         </div>
-        <div class="learning-grid">
-          <a class="learning-card learning-feature" href="/resources/">
+        <div class="learning-grid" id="learning-grid">
+          <a class="learning-card learning-feature" href="/learning/">
             <div class="learning-art art-career"><span class="art-label">CAREER GUIDANCE</span><div class="art-lines"><i></i><i></i><i></i></div><span class="art-number">01</span></div>
             <div class="learning-card-body"><span class="content-type">CAREER PATHWAYS</span><h3>Understand the pharmaceutical career landscape</h3><p>Explore career functions, role expectations and possible professional pathways.</p><span class="card-link">Explore resources <b>→</b></span></div>
           </a>
-          <a class="learning-card" href="/resources/">
+          <a class="learning-card" href="/learning/">
             <div class="learning-art art-skills"><span class="art-label">SKILLS &amp; KNOWLEDGE</span><div class="art-symbol">＋</div><span class="art-number">02</span></div>
             <div class="learning-card-body"><span class="content-type">TECHNICAL LEARNING</span><h3>Build knowledge for specialised roles</h3><p>Develop your understanding of key pharmaceutical functions and terminology.</p><span class="card-link">Explore resources <b>→</b></span></div>
           </a>
-          <a class="learning-card" href="/resources/">
+          <a class="learning-card" href="/learning/">
             <div class="learning-art art-interview"><span class="art-label">CAREER PREPARATION</span><div class="art-symbol">Q&amp;A</div><span class="art-number">03</span></div>
             <div class="learning-card-body"><span class="content-type">INTERVIEW PREPARATION</span><h3>Prepare for your next career opportunity</h3><p>Use focused guidance to prepare for interviews and present your skills.</p><span class="card-link">Explore resources <b>→</b></span></div>
           </a>
         </div>
-        <div class="learning-bottom"><span>Free career and learning resources</span><a href="/resources/">Visit the Learning Hub <span>→</span></a></div>
+        <div class="learning-bottom"><span>Free career and learning resources</span><a href="/learning/">Visit the Learning Hub <span>→</span></a></div>
       </div>
     </section>
 
@@ -176,11 +178,12 @@
   <footer class="site-footer" id="contact">
     <div class="container footer-main">
       <div class="footer-brand"><a href="/" aria-label="PharmacyCareers home"><img src="/pharmacycareers-logo.webp" alt="PharmacyCareers"></a><p>Discover Opportunities. Build Skills. Advance Your Career.</p><a class="footer-email" href="mailto:hr@pharmacycareers.in">hr@pharmacycareers.in</a></div>
-      <div class="footer-column"><h3>Explore</h3><a href="#career-hub">Career Hub</a><a href="#jobs">Explore Jobs</a><a href="#learning-hub">Learning Hub</a><a href="/resources/">Career Resources</a></div>
+      <div class="footer-column"><h3>Explore</h3><a href="#career-hub">Career Hub</a><a href="#jobs">Explore Jobs</a><a href="#learning-hub">Learning Hub</a><a href="/learning/">Career Resources</a></div>
       <div class="footer-column"><h3>Information</h3><a href="/about/">About Us</a><a href="#contact">Contact</a><a href="/privacy-policy/">Privacy Policy</a><a href="/terms/">Terms &amp; Conditions</a><a href="/disclaimer/">Disclaimer</a></div>
     </div>
     <div class="container footer-bottom"><span>© <span id="current-year"></span> PharmacyCareers. All rights reserved.</span><span>Independent platform for pharmacy &amp; life sciences careers in India.</span></div>
   </footer>
   <script src="/app.js" defer></script>
+  <script src="/cms-home.js" defer></script>
 </body>
 </html>
