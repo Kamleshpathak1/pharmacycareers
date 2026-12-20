@@ -1,0 +1,142 @@
+/* PharmacyCareers - public styles for CMS-driven pages (article, hubs, departments)
+   and for the CMS blocks on the homepage. Builds on /styles.css variables and components. */
+
+.hidden{display:none!important}
+.footer-brand img{filter:none!important}
+
+/* ---------- Inner pages ---------- */
+body.pc-inner{background:#fff}
+.pc-narrow{max-width:720px}
+.pc-empty-page{padding:90px 0;text-align:center;margin-inline:auto}
+.pc-empty-page h1{font-family:Manrope,sans-serif;color:var(--navy);font-size:clamp(28px,4vw,38px);letter-spacing:-1px;margin:8px 0 12px}
+.pc-empty-page p{color:#52677a}
+.pc-empty-page .button{margin:6px 4px}
+
+.pc-kicker{margin:0 0 9px;color:var(--teal);font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+.pc-kicker a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+.pc-breadcrumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:26px 0 22px;color:#72838d;font-size:12px}
+.pc-breadcrumb a{color:var(--teal-dark);font-weight:700}
+.pc-breadcrumb a:hover{text-decoration:underline}
+.pc-breadcrumb [aria-current]{max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-sep{color:#a8b5bc}
+
+/* ---------- Article ---------- */
+.pc-article-wrap{padding-bottom:70px}
+.pc-article{max-width:780px;margin:0 auto}
+.pc-article-head h1{margin:0 0 14px;color:var(--navy);font-family:Manrope,"DM Sans",sans-serif;font-size:clamp(30px,4.6vw,44px);line-height:1.15;letter-spacing:-1.3px;font-weight:800}
+.pc-summary{margin:0 0 18px;color:#4f6577;font-size:19px;line-height:1.65}
+.pc-meta{margin:0 0 26px;padding-bottom:20px;border-bottom:1px solid var(--line);color:#72838d;font-size:13px}
+.pc-meta strong{color:var(--navy)}
+.pc-hero{display:block;width:100%;max-height:430px;margin:0 0 30px;border-radius:14px;object-fit:cover;background:#eef3f4}
+
+.pc-body{color:#243847;font-size:17px;line-height:1.85}
+.pc-body>*:first-child{margin-top:0}
+.pc-body h2{margin:42px 0 12px;color:var(--navy);font-family:Manrope,sans-serif;font-size:26px;line-height:1.3;letter-spacing:-.6px}
+.pc-body h3{margin:30px 0 8px;color:var(--navy);font-family:Manrope,sans-serif;font-size:20px;line-height:1.35;letter-spacing:-.3px}
+.pc-body h4{margin:24px 0 6px;color:var(--navy);font-size:17px}
+.pc-body p{margin:0 0 18px}
+.pc-body ul,.pc-body ol{margin:0 0 20px;padding-left:26px}
+.pc-body li{margin:6px 0;padding-left:3px}
+.pc-body a{color:#087e72;text-decoration:underline;text-underline-offset:3px}
+.pc-body blockquote{margin:24px 0;padding:14px 22px;border-left:4px solid var(--teal);border-radius:0 10px 10px 0;background:#eff8f7;color:#2f4b5a}
+.pc-body blockquote p:last-child{margin-bottom:0}
+.pc-body img{display:block;max-width:100%;height:auto;margin:26px auto;border-radius:10px}
+.pc-body hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+.pc-table-scroll{margin:24px 0;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.pc-body table{width:100%;min-width:520px;border-collapse:collapse;font-size:15px;line-height:1.6}
+.pc-body th,.pc-body td{padding:10px 13px;border:1px solid #dfe8ea;text-align:left;vertical-align:top}
+.pc-body tr:first-child td,.pc-body th{background:#f3f8f7;font-weight:700;color:var(--navy)}
+
+.pc-cta-wrap{margin:34px 0 8px}
+.pc-cta{font-size:14px;padding:15px 24px}
+
+.pc-refs{margin:44px 0 0;padding:22px 24px;border:1px solid #cfe3de;border-left:5px solid var(--teal);border-radius:12px;background:#f5faf9}
+.pc-refs h2{margin:0 0 12px;color:var(--navy);font-family:Manrope,sans-serif;font-size:19px}
+.pc-refs ol{margin:0;padding-left:22px;color:#3d5463;font-size:14px;line-height:1.7}
+.pc-refs li{margin:8px 0;padding-left:4px;word-break:break-word}
+.pc-refs a{color:#087e72}
+.pc-note{margin:26px 0 0;padding:14px 18px;border-radius:10px;background:#f6f8f9;color:#5c6f7a;font-size:13px;line-height:1.7}
+
+/* ---------- Sections and cards ---------- */
+.pc-section{margin-top:56px}
+.pc-section-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:20px}
+.pc-section-head h2{margin:0;color:var(--navy);font-family:Manrope,sans-serif;font-size:24px;letter-spacing:-.7px}
+.pc-count{color:#72838d;font-size:12px}
+.pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.pc-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#fff;transition:transform .2s,border-color .2s,box-shadow .2s}
+.pc-card:hover{transform:translateY(-4px);border-color:#b7d9d2;box-shadow:var(--shadow)}
+.pc-card-media{position:relative;height:160px;background:#eaf2ef;overflow:hidden}
+.pc-card-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pc-card-ph{position:absolute;left:17px;top:17px;color:#59766f;font-size:9px;font-weight:800;letter-spacing:1.1px}
+.pc-card-body{display:flex;flex-direction:column;flex:1;padding:18px 20px 20px}
+.pc-chip{color:var(--teal);font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.pc-card h3{margin:9px 0 7px;color:var(--navy);font-family:Manrope,sans-serif;font-size:16px;line-height:1.4;letter-spacing:-.35px}
+.pc-card p{flex:1;margin:0 0 12px;color:#6b7c85;font-size:12px;line-height:1.7}
+.pc-card-meta{color:#8a99a1;font-size:11px}
+
+/* ---------- Hub / department pages ---------- */
+.pc-hub-hero{background:#f5f8f6;border-bottom:1px solid #e6eeeb;padding:6px 0 44px}
+.pc-hub-hero h1{margin:0 0 12px;color:var(--navy);font-family:Manrope,sans-serif;font-size:clamp(32px,4.6vw,48px);line-height:1.12;letter-spacing:-1.6px;font-weight:800}
+.pc-hero-intro{max-width:700px;margin:0;color:#52677a;font-size:17px;line-height:1.7}
+.pc-hub-wrap{padding-bottom:80px}
+.pc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.pc-filter{padding:7px 14px;border:1px solid #d5e0de;border-radius:30px;background:#fff;color:#44606d;font-size:12px;font-weight:700;transition:background .15s,border-color .15s}
+.pc-filter:hover{border-color:var(--teal)}
+.pc-filter.is-active{background:var(--navy);border-color:var(--navy);color:#fff}
+.pc-chips+.pc-chips{margin-bottom:24px}
+.pc-dept-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pc-dept{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:88px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#fff;transition:transform .18s,border-color .18s}
+.pc-dept:hover{transform:translateY(-3px);border-color:#b7d9d2}
+.pc-dept strong{color:var(--navy);font-family:Manrope,sans-serif;font-size:14px;line-height:1.35}
+.pc-dept span{color:var(--teal-dark);font-size:11px;font-weight:800}
+.pc-legacy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pc-legacy-item{display:block;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#fff;transition:border-color .18s}
+.pc-legacy-item:hover{border-color:#b7d9d2}
+.pc-legacy-item strong{display:block;margin-bottom:4px;color:var(--navy);font-family:Manrope,sans-serif;font-size:14px}
+.pc-legacy-item span{color:#6b7c85;font-size:12px;line-height:1.6}
+.pc-empty{padding:34px;border:1px dashed #cbd8dc;border-radius:14px;background:#fafcfc;text-align:center;color:#52677a}
+.pc-empty strong{color:var(--navy)}
+.pc-empty p{margin:6px 0 0;font-size:13px}
+.pc-pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:30px;color:#72838d;font-size:13px}
+.pc-back{margin-top:44px}
+
+/* ---------- Related opportunities ---------- */
+.pc-jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pc-job{padding:20px;border:1px solid #e2e8ed;border-radius:13px;background:#fff}
+.pc-job-label{display:inline-block;padding:5px 9px;border-radius:5px;background:#e8f6f3;color:#087f76;font-size:10px;font-weight:700;letter-spacing:.4px}
+.pc-job h3{margin:12px 0 6px;color:var(--navy);font-size:17px;line-height:1.4}
+.pc-job-company{color:#536575;font-size:14px;font-weight:600}
+.pc-job-meta{margin:10px 0;color:#647586;font-size:13px}
+.pc-job-apply{display:inline-block;margin-top:4px;padding:9px 15px;border-radius:7px;background:#159b8d;color:#fff;font-size:13px;font-weight:600}
+.pc-job-apply:hover{background:#087f76}
+.pc-job-note{margin:14px 0 0;color:#72838d;font-size:12px}
+
+/* ---------- Homepage blocks ---------- */
+.cms-latest{margin-top:42px}
+.cms-latest-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;margin-bottom:16px}
+.cms-latest-head h3{margin:0;color:var(--navy);font-family:Manrope,sans-serif;font-size:19px;letter-spacing:-.5px}
+.cms-latest-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.learning-art.cms-thumb{padding:0;background:#eaf2ef}
+.learning-art.cms-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.learning-card .cms-date{display:block;margin-top:-4px;margin-bottom:10px;color:#8a99a1;font-size:10px}
+
+/* ---------- Responsive ---------- */
+@media(max-width:980px){
+  .pc-grid,.pc-jobs,.cms-latest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc-dept-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .pc-dept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc-legacy{grid-template-columns:1fr}
+  .pc-body{font-size:16px}
+  .pc-summary{font-size:17px}
+  .pc-hub-hero{padding-bottom:34px}
+}
+@media(max-width:540px){
+  .pc-grid,.pc-jobs,.cms-latest-grid{grid-template-columns:1fr}
+  .pc-section-head{flex-direction:column;gap:6px;align-items:flex-start}
+  .pc-refs{padding:18px}
+  .pc-pager{font-size:12px}
+  .pc-breadcrumb [aria-current]{max-width:200px}
+}
