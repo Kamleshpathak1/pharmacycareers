@@ -8,7 +8,14 @@
 </head><body>
 <header><div class="head"><a href="/"><img src="/pharmacycareers-logo.webp" alt="PharmacyCareers"></a><span class="muted">Private administrator area</span></div></header>
 <main class="wrap" id="appMain">
-<section id="loginCard" class="card narrow"><h1>Administrator login</h1><p>Sign in with your existing authorised PharmacyCareers admin account.</p><form id="loginForm" method="post"><label>Email</label><input type="email" name="email" autocomplete="username" required><label>Password</label><input type="password" name="password" autocomplete="current-password" required><p id="loginStatus" class="status" role="status"></p><button type="submit">Sign in</button></form></section>
+<section id="loginCard" class="card narrow"><h1>Administrator login</h1><p>Sign in with your existing authorised PharmacyCareers admin account.</p><form id="loginForm" method="post"><label>Email</label><input type="email" name="email" autocomplete="username" required><label>Password</label><input type="password" name="password" autocomplete="current-password" required><p id="loginStatus" class="status" role="status"></p><button type="submit">Sign in</button></form></section><script>
+/* Safety: never let the browser submit the login form natively (that would put the email and password in the web address). */
+(function(){
+  try{ if(/[?&](password|email)=/i.test(location.search)) history.replaceState(null,"",location.pathname+location.hash); }catch(e){}
+  var f=document.getElementById("loginForm");
+  if(f){ f.setAttribute("method","post"); f.setAttribute("action","javascript:void(0)"); f.addEventListener("submit",function(e){ e.preventDefault(); }); }
+})();
+</script>
 
 <section id="dashboard" class="hidden">
   <div class="cms-topbar">
