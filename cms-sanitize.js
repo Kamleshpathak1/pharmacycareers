@@ -15,7 +15,8 @@
     "table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption"
   ];
 
-  var ALLOWED_ATTR = ["href", "src", "alt", "title", "colspan", "rowspan", "target", "rel", "loading"];
+  var ALLOWED_ATTR = ["href", "src", "alt", "title", "colspan", "rowspan", "target", "rel", "loading", "align"];
+  var ALIGNABLE_TAGS = ["P", "H2", "H3", "H4", "BLOCKQUOTE", "TD", "TH"];
 
   // https links, email, phone, in-page anchors and site-relative paths only.
   var ALLOWED_URI = /^(?:https:|mailto:|tel:|\/(?!\/)|#)/i;
@@ -46,6 +47,10 @@
     if (hookInstalled || !root.DOMPurify) return;
     hookInstalled = true;
     root.DOMPurify.addHook("afterSanitizeAttributes", function (node) {
+      if (node.hasAttribute("align") &&
+          (ALIGNABLE_TAGS.indexOf(node.tagName) === -1 || !/^(left|center|right|justify)$/.test(node.getAttribute("align")))) {
+        node.removeAttribute("align");
+      }
       if (node.tagName === "A") {
         var href = node.getAttribute("href");
         if (!href) {
@@ -64,7 +69,17 @@
   }
 
   function sanitizeHTML(html) {
-    var input = String(html == null ? "" : html)
+    var template = document.createElement("template");
+    template.innerHTML = String(html == null ? "" : html);
+    template.content.querySelectorAll("[class]").forEach(function (node) {
+      var classes = (node.getAttribute("class") || "").split(/\s+/);
+      var alignment = classes.find(function (name) { return /^ql-align-(left|center|right|justify)$/.test(name); });
+      if (alignment && ALIGNABLE_TAGS.indexOf(node.tagName) !== -1 && !node.hasAttribute("align")) {
+        node.setAttribute("align", alignment.slice("ql-align-".length));
+      }
+      node.removeAttribute("class");
+    });
+    var input = template.innerHTML
       // The article title is the only H1; map other heading levels onto the three allowed ones.
       .replace(/<(\/?)h1(?=[\s>])/gi, "<$1h2")
       .replace(/<(\/?)h[56](?=[\s>])/gi, "<$1h4");
@@ -96,11 +111,25 @@
     return sanitizeHTML(tidy).trim();
   }
 
+  function toQuillHTML(html) {
+    var template = document.createElement("template");
+    template.innerHTML = String(html == null ? "" : html);
+    template.content.querySelectorAll("[align]").forEach(function (node) {
+      var align = node.getAttribute("align");
+      if (/^(left|center|right|justify)$/.test(align) && ALIGNABLE_TAGS.indexOf(node.tagName) !== -1) {
+        node.setAttribute("class", "ql-align-" + align);
+      }
+      node.removeAttribute("align");
+    });
+    return template.innerHTML;
+  }
+
   root.PCSanitize = {
     sanitizeHTML: sanitizeHTML,
     cleanEditorHTML: cleanEditorHTML,
     escapeHTML: escapeHTML,
     isHttpsUrl: isHttpsUrl,
-    isHttpsOrSitePath: isHttpsOrSitePath
+    isHttpsOrSitePath: isHttpsOrSitePath,
+    toQuillHTML: toQuillHTML
   };
 })(window);
