@@ -80,12 +80,17 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .ed-tools{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #cbd8dc;border-top:0;background:#f6f9f9}
 .ed-tools label{margin:0;font-size:13px}
 .ed-tools select{width:auto;padding:4px 8px;font-size:13px;border-radius:6px;height:30px;color:var(--navy)}
+.ed-image-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;border:1px solid #cbd8dc;border-top:0;background:#eff8f7}
+.ed-image-tools strong{font-size:12px;color:var(--navy);margin-right:3px}
+.ed-image-align{display:inline-flex;gap:5px}
+.ed-image-tools button.is-active{background:var(--navy);border-color:var(--navy);color:#fff}
 .ql-container.ql-snow{border-color:#cbd8dc;border-top:0;border-radius:0 0 8px 8px;font:inherit}
 #editor{min-height:340px;font-size:16px;line-height:1.7;background:#fff}
 #editor .ql-editor{min-height:340px}
 #editor table,.pc-article table{border-collapse:collapse;width:100%;margin:14px 0}
 #editor td,.pc-article td,.pc-article th{border:1px solid #cbd8dc;padding:8px 10px;vertical-align:top}
 #editor img{max-width:100%;height:auto}
+#editor img.pc-image-selected{outline:3px solid var(--teal);outline-offset:3px}
 #editor [align="left"]{text-align:left}
 #editor [align="center"]{text-align:center}
 #editor [align="right"]{text-align:right}
