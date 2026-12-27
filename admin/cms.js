@@ -43,7 +43,8 @@
   const list = { page: 1, q: "", type: "", dept: "", status: "", sort: "updated_desc", seq: 0, total: 0 };
   const ed = {
     id: null, row: null, quill: null, refs: [], removedRefIds: [],
-    thumb: "", authorImage: "", slugTouched: false, dirty: false, busy: false, loading: false, seq: 0, slugSeq: 0
+    thumb: "", authorImage: "", selectedImageIndex: null, selectedImageNode: null,
+    slugTouched: false, dirty: false, busy: false, loading: false, seq: 0, slugSeq: 0
   };
   const media = { offset: 0, done: false, seq: 0 };
   let pickState = null;
@@ -601,11 +602,35 @@
       }
     });
     ed.quill.on("text-change", (delta, old, source) => { if (source === "user") markDirty(); });
+    ed.quill.root.addEventListener("click", e => {
+      const image = e.target.closest("img");
+      if (image && ed.quill.root.contains(image)) {
+        const blot = Quill.find(image);
+        if (blot) {
+          ed.selectedImageIndex = ed.quill.getIndex(blot);
+          ed.selectedImageNode = image;
+          ed.quill.setSelection(ed.selectedImageIndex, 0, "silent");
+          updateImageTools();
+          return;
+        }
+      }
+      clearSelectedImage();
+    });
 
     $("edUndo").addEventListener("click", () => ed.quill.history.undo());
     $("edRedo").addEventListener("click", () => ed.quill.history.redo());
-    $("edCrop").addEventListener("mousedown", e => e.preventDefault());
-    $("edCrop").addEventListener("click", openCropSelectedImage);
+    $("edImageTools").addEventListener("mousedown", e => e.preventDefault());
+    $("edImageTools").addEventListener("click", e => {
+      const align = e.target.closest("button[data-image-align]");
+      if (align) {
+        alignSelectedImage(align.dataset.imageAlign);
+        return;
+      }
+      const action = e.target.closest("button[data-image-act]");
+      if (!action) return;
+      if (action.dataset.imageAct === "crop") openCropSelectedImage();
+      if (action.dataset.imageAct === "remove") removeSelectedImage();
+    });
     $("edTable").addEventListener("change", e => {
       const action = e.target.value;
       e.target.value = "";
@@ -639,14 +664,62 @@
     const Delta = window.Quill.import("delta");
     const attrs = pick.alt ? { alt: pick.alt } : {};
     q.updateContents(new Delta().retain(range.index).delete(range.length).insert({ image: pick.url }, attrs), "user");
+    const inserted = q.getLeaf(range.index);
+    if (inserted && inserted[0] && inserted[0].domNode.tagName === "IMG") {
+      ed.selectedImageIndex = range.index;
+      ed.selectedImageNode = inserted[0].domNode;
+      updateImageTools();
+    }
     q.setSelection(range.index + 1, 0);
+  }
+
+  function clearSelectedImage() {
+    if (ed.selectedImageNode) ed.selectedImageNode.classList.remove("pc-image-selected");
+    ed.selectedImageNode = null;
+    ed.selectedImageIndex = null;
+    $("edImageTools").classList.add("hidden");
+  }
+
+  function updateImageTools() {
+    const q = ed.quill;
+    const index = ed.selectedImageIndex;
+    if (!q || index == null) { clearSelectedImage(); return; }
+    const result = q.getLeaf(index);
+    const blot = result && result[0];
+    if (!blot || !blot.domNode || blot.domNode.tagName !== "IMG") { clearSelectedImage(); return; }
+    if (ed.selectedImageNode && ed.selectedImageNode !== blot.domNode) ed.selectedImageNode.classList.remove("pc-image-selected");
+    ed.selectedImageNode = blot.domNode;
+    ed.selectedImageNode.classList.add("pc-image-selected");
+    $("edImageTools").classList.remove("hidden");
+    const formats = q.getFormat(index, 1);
+    const alignment = formats.align || "left";
+    $("edImageTools").querySelectorAll("[data-image-align]").forEach(button => {
+      const active = button.dataset.imageAlign === alignment;
+      button.setAttribute("aria-pressed", String(active));
+      button.classList.toggle("is-active", active);
+    });
+  }
+
+  function alignSelectedImage(alignment) {
+    if (ed.selectedImageIndex == null || !["left", "center", "right"].includes(alignment)) return;
+    ed.quill.formatLine(ed.selectedImageIndex, 1, "align", alignment === "left" ? false : alignment, "user");
+    updateImageTools();
+  }
+
+  function removeSelectedImage() {
+    if (ed.selectedImageIndex == null) return;
+    const index = ed.selectedImageIndex;
+    ed.quill.deleteText(index, 1, "user");
+    clearSelectedImage();
   }
 
   function selectedImage() {
     const q = ed.quill;
-    const range = q && q.getSelection();
-    if (!range) return null;
-    const indexes = [range.index, range.index - 1].filter(index => index >= 0);
+    if (!q) return null;
+    const range = q.getSelection();
+    const indexes = ed.selectedImageIndex != null
+      ? [ed.selectedImageIndex]
+      : range ? [range.index, range.index - 1].filter(index => index >= 0) : [];
     for (const index of indexes) {
       const result = q.getLeaf(index);
       const blot = result && result[0];
@@ -777,6 +850,10 @@
       if (state !== cropState) return;
       const Delta = window.Quill.import("delta");
       ed.quill.updateContents(new Delta().retain(state.index).delete(1).insert({ image: uploaded.url }, state.alt ? { alt: state.alt } : {}), "user");
+      ed.selectedImageIndex = state.index;
+      const inserted = ed.quill.getLeaf(state.index);
+      ed.selectedImageNode = inserted && inserted[0] ? inserted[0].domNode : null;
+      updateImageTools();
       ed.quill.setSelection(state.index + 1, 0);
       $("imageCropDialog").close();
     } catch (error) {
@@ -932,6 +1009,7 @@
   function resetForm() {
     ed.loading = true;
     ed.id = null; ed.row = null; ed.refs = []; ed.removedRefIds = []; ed.thumb = ""; ed.authorImage = ""; ed.slugTouched = false;
+    clearSelectedImage();
     ["cTitle", "cSlug", "cSummary", "cCtaText", "cCtaUrl", "cAuthorLinkedin", "cAuthorBio"].forEach(id => { $(id).value = ""; });
     $("cType").value = ""; $("cDept").value = ""; $("cStatus").value = "draft";
     $("cAuthor").value = lsGet("pc_cms_author");
