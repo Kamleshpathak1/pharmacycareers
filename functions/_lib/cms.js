@@ -79,6 +79,13 @@ export function isHttps(value) {
   try { return new URL(String(value)).protocol === "https:"; } catch (e) { return false; }
 }
 
+function isLinkedInUrl(value) {
+  try {
+    const url = new URL(String(value));
+    return url.protocol === "https:" && (url.hostname === "linkedin.com" || url.hostname.endsWith(".linkedin.com"));
+  } catch (e) { return false; }
+}
+
 function isHttpsOrSitePath(value) {
   const v = String(value || "");
   return isHttps(v) || /^\/(?!\/)/.test(v);
@@ -170,6 +177,7 @@ const DROP_WITH_CONTENT = new Set(["script", "style", "iframe", "object", "embed
   "textarea", "select", "option", "button", "input", "link", "meta", "base", "title", "head", "audio", "video", "source",
   "canvas", "frame", "frameset", "applet", "portal"]);
 const ALLOWED_ATTRS = { a: ["href"], img: ["src", "alt"], td: ["colspan", "rowspan"], th: ["colspan", "rowspan"] };
+const ALIGNABLE_TAGS = new Set(["p", "h2", "h3", "h4", "blockquote", "td", "th"]);
 const SAFE_HREF = /^(?:https:|mailto:|tel:|\/(?!\/)|#)/i;
 
 /**
@@ -187,10 +195,15 @@ export async function sanitizeBody(html) {
         else if (tag === "h5" || tag === "h6") { el.tagName = "h4"; tag = "h4"; }
         if (!ALLOWED_TAGS.has(tag)) { el.removeAndKeepContent(); return; }
 
-        const keep = ALLOWED_ATTRS[tag] || [];
+        const keep = (ALLOWED_ATTRS[tag] || []).slice();
+        if (ALIGNABLE_TAGS.has(tag)) keep.push("align");
+        const classes = el.getAttribute("class") || "";
+        const alignmentClass = classes.match(/(?:^|\s)ql-align-(left|center|right|justify)(?:\s|$)/);
+        if (alignmentClass && ALIGNABLE_TAGS.has(tag) && !el.getAttribute("align")) el.setAttribute("align", alignmentClass[1]);
         for (const [name] of [...el.attributes]) {
           if (!keep.includes(name.toLowerCase())) el.removeAttribute(name);
         }
+        if (el.hasAttribute("align") && !/^(left|center|right|justify)$/.test(el.getAttribute("align"))) el.removeAttribute("align");
 
         if (tag === "a") {
           const href = (el.getAttribute("href") || "").replace(/[\u0000-\u001f\u007f\s]+/g, "");
@@ -419,6 +432,16 @@ export async function renderArticle(env, slug, expectedHub) {
   }).join("");
 
   const updated = row.updated_at && row.published_at && fmtDate(row.updated_at) !== fmtDate(row.published_at) ? fmtDate(row.updated_at) : "";
+  const authorImage = isHttps(row.author_image_url)
+    ? `<img class="pc-author-image" src="${esc(row.author_image_url)}" alt="${esc(row.author)}" loading="lazy" decoding="async">`
+    : "";
+  const authorBio = row.author_bio ? `<p>${esc(row.author_bio)}</p>` : "";
+  const authorLinkedIn = isLinkedInUrl(row.author_linkedin_url)
+    ? `<a href="${esc(row.author_linkedin_url)}" target="_blank" rel="noopener noreferrer">LinkedIn profile</a>`
+    : "";
+  const author = row.author
+    ? `<aside class="pc-author" aria-label="About the author">${authorImage}<div><span>Written by</span><strong>${esc(row.author)}</strong>${authorBio}${authorLinkedIn}</div></aside>`
+    : "";
 
   const main = `<div class="container pc-article-wrap">
     ${breadcrumb(crumbs)}
@@ -427,7 +450,8 @@ export async function renderArticle(env, slug, expectedHub) {
         <p class="pc-kicker">${esc(info.label)}${deptName ? ` · <a href="/career-hub/${esc(row.department_slug)}/">${esc(deptName)}</a>` : ""}</p>
         <h1>${esc(row.title)}</h1>
         <p class="pc-summary">${esc(row.summary)}</p>
-        <p class="pc-meta">${row.author ? `By <strong>${esc(row.author)}</strong> · ` : ""}Published <time datetime="${esc(row.published_at)}">${esc(fmtDate(row.published_at))}</time>${updated ? ` · Last updated <time datetime="${esc(row.updated_at)}">${esc(updated)}</time>` : ""}</p>
+        ${author}
+        <p class="pc-meta">Published <time datetime="${esc(row.published_at)}">${esc(fmtDate(row.published_at))}</time>${updated ? ` · Last updated <time datetime="${esc(row.updated_at)}">${esc(updated)}</time>` : ""}</p>
       </header>
       ${isHttps(row.thumbnail_url) ? `<img class="pc-hero" src="${esc(row.thumbnail_url)}" alt="" decoding="async">` : ""}
       <div class="pc-body">${body}</div>
@@ -443,7 +467,12 @@ export async function renderArticle(env, slug, expectedHub) {
     "@context": "https://schema.org", "@type": "Article",
     headline: row.title, description: plainText(row.summary, 300),
     datePublished: row.published_at, dateModified: row.updated_at || row.published_at,
-    ...(row.author ? { author: { "@type": "Person", name: row.author } } : {}),
+    ...(row.author ? { author: {
+      "@type": "Person", name: row.author,
+      ...(isHttps(row.author_image_url) ? { image: row.author_image_url } : {}),
+      ...(row.author_bio ? { description: plainText(row.author_bio, 300) } : {}),
+      ...(isLinkedInUrl(row.author_linkedin_url) ? { sameAs: [row.author_linkedin_url] } : {})
+    } } : {}),
     ...(isHttps(row.thumbnail_url) ? { image: [row.thumbnail_url] } : {}),
     publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: SITE + "/pharmacycareers-logo.webp" } },
     mainEntityOfPage: SITE + articlePath(row)
