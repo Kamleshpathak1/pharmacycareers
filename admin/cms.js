@@ -43,10 +43,11 @@
   const list = { page: 1, q: "", type: "", dept: "", status: "", sort: "updated_desc", seq: 0, total: 0 };
   const ed = {
     id: null, row: null, quill: null, refs: [], removedRefIds: [],
-    thumb: "", slugTouched: false, dirty: false, busy: false, loading: false, seq: 0, slugSeq: 0
+    thumb: "", authorImage: "", slugTouched: false, dirty: false, busy: false, loading: false, seq: 0, slugSeq: 0
   };
   const media = { offset: 0, done: false, seq: 0 };
   let pickState = null;
+  let cropState = null;
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -84,6 +85,7 @@
       if (/cta_pair/.test(m)) return "Enter both the CTA button text and the CTA URL, or leave both empty.";
       return "One of the values is not allowed: " + m;
     }
+    if (code === "42703" || code === "PGRST204") return "The author profile fields are not in the database yet. Run supabase-author-profile-migration.sql in the Supabase SQL Editor, then try again.";
     if (code === "42501" || /row-level security|permission denied/i.test(m)) return "Permission denied. Your session may have expired - please sign in again.";
     if (code === "42P01" || /does not exist|schema cache/i.test(m)) return "The content tables were not found. Check that the CMS database migration has been applied.";
     if (/Failed to fetch|NetworkError/i.test(m)) return "Network problem. Check your connection and try again.";
@@ -463,18 +465,39 @@
     }).join("");
     const cta = v.cta_text && v.cta_url && S.isHttpsOrSitePath(v.cta_url)
       ? `<a class="pc-cta" href="${esc(v.cta_url)}"${/^https:/i.test(v.cta_url) ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(v.cta_text)}</a>` : "";
+    const author = authorHTML(v);
 
     return `<div class="pc-article">
       <div class="preview-banner">Preview only. This content is <strong>${esc(STATUS_LABEL[status] || status)}</strong>; only published content is visible to the public. Related articles and related jobs are added automatically on the public page.</div>
       <div class="pc-kicker">${esc(typeLabel)}${dept ? " · " + esc(dept) : ""}</div>
       <h1>${esc(v.title || "Untitled")}</h1>
       ${v.summary ? `<p class="pc-summary">${esc(v.summary)}</p>` : ""}
-      <div class="pc-meta">${v.author ? "By " + esc(v.author) + " · " : ""}${esc(when)}${esc(updated)}</div>
+      ${author}
+      <div class="pc-meta">${esc(when)}${esc(updated)}</div>
       ${S.isHttpsUrl(v.thumbnail_url) ? `<img class="pc-hero" src="${esc(v.thumbnail_url)}" alt="">` : ""}
       <div class="pc-body">${S.sanitizeHTML(v.body || "")}</div>
       ${cta}
       ${refItems ? `<section class="pc-refs"><h2>References</h2><ol>${refItems}</ol></section>` : ""}
     </div>`;
+  }
+
+  function isLinkedInUrl(value) {
+    try {
+      const url = new URL(String(value));
+      return url.protocol === "https:" && (url.hostname === "linkedin.com" || url.hostname.endsWith(".linkedin.com"));
+    } catch (e) { return false; }
+  }
+
+  function authorHTML(v) {
+    if (!v.author) return "";
+    const image = S.isHttpsUrl(v.author_image_url)
+      ? `<img class="pc-author-image" src="${esc(v.author_image_url)}" alt="${esc(v.author)}" loading="lazy">`
+      : "";
+    const bio = v.author_bio ? `<p>${esc(v.author_bio)}</p>` : "";
+    const linkedin = isLinkedInUrl(v.author_linkedin_url)
+      ? `<a href="${esc(v.author_linkedin_url)}" target="_blank" rel="noopener noreferrer">LinkedIn profile</a>`
+      : "";
+    return `<aside class="pc-author" aria-label="About the author">${image}<div><span>Written by</span><strong>${esc(v.author)}</strong>${bio}${linkedin}</div></aside>`;
   }
 
   function openPreview(row, refs) {
@@ -506,6 +529,11 @@
       if (pick) { ed.thumb = pick.url; renderThumb(); markDirty(); }
     });
     $("thumbRemove").addEventListener("click", () => { ed.thumb = ""; renderThumb(); markDirty(); });
+    $("authorImageChoose").addEventListener("click", async () => {
+      const pick = await openMediaPicker({ mode: "author" });
+      if (pick) { ed.authorImage = pick.url; renderAuthorImage(); markDirty(); }
+    });
+    $("authorImageRemove").addEventListener("click", () => { ed.authorImage = ""; renderAuthorImage(); markDirty(); });
 
     $("addRefBtn").addEventListener("click", () => {
       ed.refs.push({ reference_title: "", source_name: "", publication_year: "", source_url: "" });
@@ -539,6 +567,20 @@
     });
 
     $("previewClose").addEventListener("click", () => $("previewDialog").close());
+    $("cropClose").addEventListener("click", () => $("imageCropDialog").close());
+    $("imageCropDialog").addEventListener("close", () => {
+      if (cropState && cropState.bitmap && cropState.bitmap.close) cropState.bitmap.close();
+      cropState = null;
+      $("cropClose").disabled = false;
+      $("cropApplyBtn").disabled = false;
+    });
+    $("imageCropDialog").addEventListener("cancel", e => {
+      if (cropState && cropState.busy) e.preventDefault();
+    });
+    $("cropRatio").addEventListener("change", drawCropPreview);
+    $("cropZoom").addEventListener("input", drawCropPreview);
+    bindCropCanvas();
+    $("cropApplyBtn").addEventListener("click", applyImageCrop);
   }
 
   function markDirty() {
@@ -562,6 +604,8 @@
 
     $("edUndo").addEventListener("click", () => ed.quill.history.undo());
     $("edRedo").addEventListener("click", () => ed.quill.history.redo());
+    $("edCrop").addEventListener("mousedown", e => e.preventDefault());
+    $("edCrop").addEventListener("click", openCropSelectedImage);
     $("edTable").addEventListener("change", e => {
       const action = e.target.value;
       e.target.value = "";
@@ -598,10 +642,156 @@
     q.setSelection(range.index + 1, 0);
   }
 
+  function selectedImage() {
+    const q = ed.quill;
+    const range = q && q.getSelection();
+    if (!range) return null;
+    const indexes = [range.index, range.index - 1].filter(index => index >= 0);
+    for (const index of indexes) {
+      const result = q.getLeaf(index);
+      const blot = result && result[0];
+      if (blot && blot.domNode && blot.domNode.tagName === "IMG") {
+        return { index: q.getIndex(blot), image: blot.domNode };
+      }
+    }
+    return null;
+  }
+
+  async function openCropSelectedImage() {
+    const selected = selectedImage();
+    if (!selected) {
+      setMsg("editorMsg", "Select an image in the article before choosing Crop image.", "err");
+      return;
+    }
+    const state = { index: selected.index, alt: selected.image.getAttribute("alt") || "", bitmap: null, centerX: 0, centerY: 0, dragging: false, busy: false };
+    cropState = state;
+    $("cropRatio").value = "16:9";
+    $("cropZoom").value = "1";
+    $("cropApplyBtn").disabled = true;
+    setMsg("cropMsg", "Loading image…");
+    $("imageCropDialog").showModal();
+    try {
+      const response = await fetch(selected.image.src, { mode: "cors" });
+      if (!response.ok) throw new Error("The selected image could not be loaded.");
+      if (cropState !== state) return;
+      const bitmap = await createImageBitmap(await response.blob());
+      if (cropState !== state) { if (bitmap.close) bitmap.close(); return; }
+      state.bitmap = bitmap;
+      state.centerX = bitmap.width / 2;
+      state.centerY = bitmap.height / 2;
+      $("cropApplyBtn").disabled = false;
+      $("cropClose").disabled = false;
+      setMsg("cropMsg", "");
+      drawCropPreview();
+    } catch (error) {
+      if (cropState !== state) return;
+      console.error("Crop image load error:", error);
+      $("cropClose").disabled = false;
+      setMsg("cropMsg", "Could not load this image for cropping: " + friendlyError(error), "err");
+    }
+  }
+
+  function getCropBounds() {
+    const state = cropState;
+    const bitmap = state && state.bitmap;
+    if (!bitmap) return null;
+    const ratioValue = $("cropRatio").value;
+    const aspect = ratioValue === "original"
+      ? bitmap.width / bitmap.height
+      : Number(ratioValue.split(":")[0]) / Number(ratioValue.split(":")[1]);
+    const zoom = Number($("cropZoom").value) || 1;
+    const baseWidth = Math.min(bitmap.width, bitmap.height * aspect);
+    const baseHeight = baseWidth / aspect;
+    const width = baseWidth / zoom;
+    const height = baseHeight / zoom;
+    state.centerX = Math.max(width / 2, Math.min(bitmap.width - width / 2, state.centerX));
+    state.centerY = Math.max(height / 2, Math.min(bitmap.height - height / 2, state.centerY));
+    return { x: state.centerX - width / 2, y: state.centerY - height / 2, width, height, aspect };
+  }
+
+  function drawCropPreview() {
+    const bounds = getCropBounds();
+    if (!bounds) return;
+    const canvas = $("cropCanvas");
+    const previewWidth = Math.min(640, Math.round(420 * bounds.aspect));
+    const previewHeight = Math.min(420, Math.round(previewWidth / bounds.aspect));
+    canvas.width = previewWidth;
+    canvas.height = previewHeight;
+    canvas.style.aspectRatio = bounds.aspect;
+    canvas.getContext("2d").drawImage(cropState.bitmap, bounds.x, bounds.y, bounds.width, bounds.height, 0, 0, previewWidth, previewHeight);
+  }
+
+  function bindCropCanvas() {
+    const canvas = $("cropCanvas");
+    canvas.addEventListener("pointerdown", e => {
+      if (!cropState || !cropState.bitmap) return;
+      cropState.dragging = true;
+      cropState.lastX = e.clientX;
+      cropState.lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!cropState || !cropState.dragging) return;
+      const bounds = getCropBounds();
+      cropState.centerX -= (e.clientX - cropState.lastX) * bounds.width / Math.max(1, canvas.clientWidth);
+      cropState.centerY -= (e.clientY - cropState.lastY) * bounds.height / Math.max(1, canvas.clientHeight);
+      cropState.lastX = e.clientX;
+      cropState.lastY = e.clientY;
+      drawCropPreview();
+    });
+    canvas.addEventListener("pointerup", () => { if (cropState) cropState.dragging = false; });
+    canvas.addEventListener("pointercancel", () => { if (cropState) cropState.dragging = false; });
+    canvas.addEventListener("keydown", e => {
+      if (!cropState || !cropState.bitmap || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+      const bounds = getCropBounds();
+      const step = Math.max(1, Math.min(bounds.width, bounds.height) * 0.04);
+      if (e.key === "ArrowLeft") cropState.centerX -= step;
+      if (e.key === "ArrowRight") cropState.centerX += step;
+      if (e.key === "ArrowUp") cropState.centerY -= step;
+      if (e.key === "ArrowDown") cropState.centerY += step;
+      e.preventDefault();
+      drawCropPreview();
+    });
+  }
+
+  async function applyImageCrop() {
+    const state = cropState;
+    if (!state || !state.bitmap || ed.busy) return;
+    const button = $("cropApplyBtn");
+    button.disabled = true;
+    state.busy = true;
+    $("cropClose").disabled = true;
+    setMsg("cropMsg", "Cropping and uploading…");
+    try {
+      const bounds = getCropBounds();
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bounds.width));
+      canvas.height = Math.max(1, Math.round(bounds.height));
+      canvas.getContext("2d").drawImage(state.bitmap, bounds.x, bounds.y, bounds.width, bounds.height, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", 0.9));
+      if (!blob) throw new Error("The cropped image could not be generated.");
+      const ext = blob.type === "image/webp" ? "webp" : "png";
+      const file = new File([blob], "article-crop." + ext, { type: blob.type || "image/png" });
+      const uploaded = await uploadImage(file);
+      if (state !== cropState) return;
+      const Delta = window.Quill.import("delta");
+      ed.quill.updateContents(new Delta().retain(state.index).delete(1).insert({ image: uploaded.url }, state.alt ? { alt: state.alt } : {}), "user");
+      ed.quill.setSelection(state.index + 1, 0);
+      $("imageCropDialog").close();
+    } catch (error) {
+      console.error("Crop image error:", error);
+      setMsg("cropMsg", "Could not crop image: " + friendlyError(error), "err");
+      state.busy = false;
+      $("cropClose").disabled = false;
+      button.disabled = false;
+    }
+  }
+
   function setBody(html) {
     const q = ed.quill;
     if (!q) return;
-    const safe = S.sanitizeHTML(html || "");
+    const safe = S.toQuillHTML(S.sanitizeHTML(html || ""));
     q.setContents(q.clipboard.convert({ html: safe }), "silent");
     q.history.clear();
   }
@@ -632,6 +822,19 @@
       box.textContent = "No image selected";
       $("thumbRemove").classList.add("hidden");
       $("thumbChoose").textContent = "Choose / upload";
+    }
+  }
+
+  function renderAuthorImage() {
+    const box = $("authorImagePreview");
+    if (S.isHttpsUrl(ed.authorImage)) {
+      box.innerHTML = `<img src="${esc(ed.authorImage)}" alt="Selected author image">`;
+      $("authorImageRemove").classList.remove("hidden");
+      $("authorImageChoose").textContent = "Replace image";
+    } else {
+      box.textContent = "No image selected";
+      $("authorImageRemove").classList.add("hidden");
+      $("authorImageChoose").textContent = "Choose / upload";
     }
   }
 
@@ -676,6 +879,9 @@
       cta_text: val("cCtaText"),
       cta_url: val("cCtaUrl"),
       author: val("cAuthor"),
+      author_image_url: ed.authorImage,
+      author_linkedin_url: val("cAuthorLinkedin"),
+      author_bio: val("cAuthorBio"),
       status: $("cStatus").value,
       published_at: ed.row ? ed.row.published_at : null,
       updated_at: ed.row ? ed.row.updated_at : null
@@ -691,6 +897,7 @@
     if (v.cta_text && !v.cta_url) errs.push("Enter the CTA destination URL, or clear the button text.");
     if (v.cta_url && !v.cta_text) errs.push("Enter the CTA button text, or clear the destination URL.");
     if (v.cta_url && !S.isHttpsOrSitePath(v.cta_url)) errs.push("The CTA URL must start with https:// or be a page on this site, such as /jobs/.");
+    if (v.author_linkedin_url && !isLinkedInUrl(v.author_linkedin_url)) errs.push("The author profile must be an HTTPS LinkedIn URL.");
 
     ed.refs.forEach((r, i) => {
       if (refIsEmpty(r)) return;
@@ -724,12 +931,12 @@
 
   function resetForm() {
     ed.loading = true;
-    ed.id = null; ed.row = null; ed.refs = []; ed.removedRefIds = []; ed.thumb = ""; ed.slugTouched = false;
-    ["cTitle", "cSlug", "cSummary", "cCtaText", "cCtaUrl"].forEach(id => { $(id).value = ""; });
+    ed.id = null; ed.row = null; ed.refs = []; ed.removedRefIds = []; ed.thumb = ""; ed.authorImage = ""; ed.slugTouched = false;
+    ["cTitle", "cSlug", "cSummary", "cCtaText", "cCtaUrl", "cAuthorLinkedin", "cAuthorBio"].forEach(id => { $(id).value = ""; });
     $("cType").value = ""; $("cDept").value = ""; $("cStatus").value = "draft";
     $("cAuthor").value = lsGet("pc_cms_author");
     setBody("");
-    renderThumb(); renderRefs(); updateSummaryCount(); updateBadge("draft");
+    renderThumb(); renderAuthorImage(); renderRefs(); updateSummaryCount(); updateBadge("draft");
     showErrors([]); setMsg("editorMsg", "");
     $("slugHint").textContent = "Created from the title. Use lower-case letters, numbers and hyphens.";
     $("slugHint").style.color = "";
@@ -741,7 +948,7 @@
 
   function fillForm(row, refs) {
     ed.loading = true;
-    ed.id = row.id; ed.row = row; ed.removedRefIds = []; ed.thumb = row.thumbnail_url || "";
+    ed.id = row.id; ed.row = row; ed.removedRefIds = []; ed.thumb = row.thumbnail_url || ""; ed.authorImage = row.author_image_url || "";
     ed.slugTouched = true; // never rewrite the slug of existing content automatically
     $("cTitle").value = row.title || "";
     $("cSlug").value = row.slug || "";
@@ -751,6 +958,8 @@
     $("cCtaText").value = row.cta_text || "";
     $("cCtaUrl").value = row.cta_url || "";
     $("cAuthor").value = row.author || "";
+    $("cAuthorLinkedin").value = row.author_linkedin_url || "";
+    $("cAuthorBio").value = row.author_bio || "";
     $("cStatus").value = row.status || "draft";
     setBody(row.body || "");
     ed.refs = (refs || []).map(r => ({
@@ -760,7 +969,7 @@
       publication_year: r.publication_year == null ? "" : String(r.publication_year),
       source_url: r.source_url || ""
     }));
-    renderThumb(); renderRefs(); updateSummaryCount(); updateBadge(row.status || "draft");
+    renderThumb(); renderAuthorImage(); renderRefs(); updateSummaryCount(); updateBadge(row.status || "draft");
     $("editorHeading").textContent = "Edit content";
     $("slugHint").textContent = "Changing the slug changes the public web address of this content.";
     $("slugHint").style.color = "";
@@ -890,6 +1099,9 @@
         cta_text: v.cta_text || null,
         cta_url: v.cta_url || null,
         author: v.author || null,
+        author_image_url: v.author_image_url || null,
+        author_linkedin_url: v.author_linkedin_url || null,
+        author_bio: v.author_bio || null,
         status: v.status
       };
 
@@ -1091,7 +1303,7 @@
       if (!await window.PCAdmin.verifyAdmin()) throw new Error("Administrator session expired. Please sign in again.");
       const safe = name.replace(/[,()%*\\]/g, "");
       const { data: used, error: uErr } = await db.from("content").select("id,title")
-        .or(`thumbnail_url.ilike.%${safe}%,body.ilike.%${safe}%`).limit(5);
+        .or(`thumbnail_url.ilike.%${safe}%,author_image_url.ilike.%${safe}%,body.ilike.%${safe}%`).limit(5);
       if (uErr) throw uErr;
       if (used && used.length) {
         setMsg("mediaMsg", "This image is in use and cannot be deleted. Used by: " + used.map(u => "“" + u.title + "”").join(", ") + ". Remove it from the content first.", "err");
@@ -1131,7 +1343,7 @@
       pickState = { resolve, mode: opts.mode, done: false, offset: 0 };
       $("altWrap").classList.toggle("hidden", opts.mode !== "body");
       $("pickAlt").value = "";
-      $("mediaDlgTitle").textContent = opts.mode === "thumb" ? "Choose a thumbnail image" : "Insert an image";
+      $("mediaDlgTitle").textContent = opts.mode === "thumb" ? "Choose a thumbnail image" : opts.mode === "author" ? "Choose an author image" : "Insert an image";
       setMsg("pickMsg", "Loading…");
       $("mediaDialog").showModal();
       loadPicker(true);
