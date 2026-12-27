@@ -114,13 +114,14 @@
                 <div id="editorToolbar">
                   <span class="ql-formats"><select class="ql-header" aria-label="Heading"><option value="2">Heading</option><option value="3">Subheading</option><option selected>Normal</option></select></span>
                   <span class="ql-formats"><button type="button" class="ql-bold" aria-label="Bold"></button><button type="button" class="ql-italic" aria-label="Italic"></button></span>
+                  <span class="ql-formats"><button type="button" class="ql-underline" aria-label="Underline"></button><select class="ql-align" aria-label="Text alignment"><option value="" selected>Left</option><option value="center">Center (middle)</option><option value="right">Right</option><option value="justify">Justify</option></select></span>
                   <span class="ql-formats"><button type="button" class="ql-list" value="bullet" aria-label="Bullet list"></button><button type="button" class="ql-list" value="ordered" aria-label="Numbered list"></button><button type="button" class="ql-blockquote" aria-label="Quote"></button></span>
                   <span class="ql-formats"><button type="button" class="ql-link" aria-label="Link"></button><button type="button" class="ql-image" aria-label="Image"></button></span>
-                  <span class="ql-formats"><button type="button" class="txt" id="edUndo" aria-label="Undo">Undo</button><button type="button" class="txt" id="edRedo" aria-label="Redo">Redo</button></span>
+                  <span class="ql-formats"><button type="button" class="txt" id="edCrop" aria-label="Crop selected image">Crop image</button><button type="button" class="txt" id="edUndo" aria-label="Undo">Undo</button><button type="button" class="txt" id="edRedo" aria-label="Redo">Redo</button></span>
                 </div>
                 <div class="ed-tools"><label for="edTable">Table:</label><select id="edTable" aria-label="Table actions"><option value="">Choose action…</option><option value="insert">Insert table (3×3)</option><option value="rowBelow">Add row below</option><option value="colRight">Add column right</option><option value="delRow">Delete row</option><option value="delCol">Delete column</option><option value="delTable">Delete table</option></select></div>
                 <div id="editor"></div>
-                <p class="hint">Use Heading for section titles. To add a link, select the text and click the link button. For a table, choose Table… then Insert table, and click in a cell to add rows or columns.</p>
+                <p class="hint">Use the alignment menu for left, center, right or justified text. Insert images with the image button, then select an image and choose Crop image. For a table, choose Table… then Insert table.</p>
               </div>
 
               <div class="panel">
@@ -146,8 +147,6 @@
                 <div class="status-line">Current status: <span id="statusBadge" class="badge draft">Draft</span></div>
                 <label for="cStatus">Publication status</label>
                 <select id="cStatus"><option value="draft">Draft</option><option value="published">Published</option><option value="unpublished">Unpublished</option><option value="archived">Archived</option></select>
-                <label for="cAuthor">Author *</label>
-                <input id="cAuthor" maxlength="120" autocomplete="off">
                 <div style="margin-top:14px">
                   <button type="submit" id="saveContentBtn">Save</button>
                   <button type="button" id="publishContentBtn">Save &amp; publish</button>
@@ -156,6 +155,21 @@
                 <p id="editorMsg" class="msg" role="status"></p>
                 <ul id="editorErrors" class="err-list" aria-live="polite"></ul>
                 <p class="hint" id="editorMeta"></p>
+              </div>
+              <div class="panel">
+                <h2>Author details</h2>
+                <p class="hint">Only the author name is required to publish. The photo, LinkedIn profile and information are optional.</p>
+                <label for="cAuthor">Author name *</label>
+                <input id="cAuthor" maxlength="120" autocomplete="off">
+                <label for="authorImageChoose">Author image</label>
+                <div class="author-image-box">
+                  <div id="authorImagePreview" class="muted">No image selected</div>
+                  <div class="btn-row"><button type="button" class="secondary btn-sm" id="authorImageChoose">Choose / upload</button><button type="button" class="secondary btn-sm hidden" id="authorImageRemove">Remove</button></div>
+                </div>
+                <label for="cAuthorLinkedin">LinkedIn profile</label>
+                <input id="cAuthorLinkedin" type="url" maxlength="500" placeholder="https://www.linkedin.com/in/…">
+                <label for="cAuthorBio">Author information</label>
+                <textarea id="cAuthorBio" maxlength="500" placeholder="A short author bio (optional)" style="min-height:90px"></textarea>
               </div>
               <div class="panel">
                 <h2>Thumbnail image</h2>
@@ -215,6 +229,22 @@
     <p id="pickMsg" class="msg" role="status"></p>
     <div id="pickGrid" class="media-grid media-pick"></div>
     <div class="btn-row" style="margin-top:14px"><button type="button" class="secondary hidden" id="pickMore">Load more</button></div>
+  </div>
+</dialog>
+
+<dialog id="imageCropDialog" aria-labelledby="cropTitle">
+  <div class="dlg-head"><strong id="cropTitle">Crop selected image</strong><button type="button" class="secondary btn-sm" id="cropClose">Cancel</button></div>
+  <div class="dlg-body">
+    <p class="hint">Drag the image to choose the crop area, or use the arrow keys while the image is focused. Cropping creates a new image and leaves the original unchanged.</p>
+    <div class="crop-controls">
+      <label for="cropRatio">Aspect ratio</label>
+      <select id="cropRatio"><option value="16:9">Landscape (16:9)</option><option value="4:3">Classic (4:3)</option><option value="1:1">Square (1:1)</option><option value="original">Original</option></select>
+      <label for="cropZoom">Zoom</label>
+      <input id="cropZoom" type="range" min="1" max="3" step="0.05" value="1">
+    </div>
+    <div class="crop-stage"><canvas id="cropCanvas" tabindex="0" aria-label="Image crop area. Drag to reposition, or use arrow keys."></canvas></div>
+    <p id="cropMsg" class="msg" role="status"></p>
+    <div class="btn-row crop-actions"><button type="button" id="cropApplyBtn">Crop and use image</button></div>
   </div>
 </dialog>
 
