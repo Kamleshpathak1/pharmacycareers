@@ -117,11 +117,21 @@
                   <span class="ql-formats"><button type="button" class="ql-underline" aria-label="Underline"></button><select class="ql-align" aria-label="Text alignment"><option value="" selected>Left</option><option value="center">Center (middle)</option><option value="right">Right</option><option value="justify">Justify</option></select></span>
                   <span class="ql-formats"><button type="button" class="ql-list" value="bullet" aria-label="Bullet list"></button><button type="button" class="ql-list" value="ordered" aria-label="Numbered list"></button><button type="button" class="ql-blockquote" aria-label="Quote"></button></span>
                   <span class="ql-formats"><button type="button" class="ql-link" aria-label="Link"></button><button type="button" class="ql-image" aria-label="Image"></button></span>
-                  <span class="ql-formats"><button type="button" class="txt" id="edCrop" aria-label="Crop selected image">Crop image</button><button type="button" class="txt" id="edUndo" aria-label="Undo">Undo</button><button type="button" class="txt" id="edRedo" aria-label="Redo">Redo</button></span>
+                  <span class="ql-formats"><button type="button" class="txt" id="edUndo" aria-label="Undo">Undo</button><button type="button" class="txt" id="edRedo" aria-label="Redo">Redo</button></span>
                 </div>
                 <div class="ed-tools"><label for="edTable">Table:</label><select id="edTable" aria-label="Table actions"><option value="">Choose action…</option><option value="insert">Insert table (3×3)</option><option value="rowBelow">Add row below</option><option value="colRight">Add column right</option><option value="delRow">Delete row</option><option value="delCol">Delete column</option><option value="delTable">Delete table</option></select></div>
+                <div id="edImageTools" class="ed-image-tools hidden" role="group" aria-label="Selected image options">
+                  <strong>Selected image:</strong>
+                  <button type="button" class="secondary btn-sm" data-image-act="crop">Crop</button>
+                  <span class="ed-image-align" aria-label="Image alignment">
+                    <button type="button" class="secondary btn-sm" data-image-align="left" aria-pressed="false">Left</button>
+                    <button type="button" class="secondary btn-sm" data-image-align="center" aria-pressed="false">Center</button>
+                    <button type="button" class="secondary btn-sm" data-image-align="right" aria-pressed="false">Right</button>
+                  </span>
+                  <button type="button" class="secondary btn-sm" data-image-act="remove">Remove image</button>
+                </div>
                 <div id="editor"></div>
-                <p class="hint">Use the alignment menu for left, center, right or justified text. Insert images with the image button, then select an image and choose Crop image. For a table, choose Table… then Insert table.</p>
+                <p class="hint">Click an image to crop, align it left, center or right, or remove it. Use the alignment menu for text and choose Table… to insert a table.</p>
               </div>
 
               <div class="panel">
